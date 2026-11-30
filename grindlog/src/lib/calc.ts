@@ -71,10 +71,12 @@ export function computeStats(entries: Entry[], sessions: Session[], now: number 
   let finalTables = 0;
   let wins = 0;
   let rake = 0;
+  let buyInSum = 0;
   let biggest: Entry | null = null;
 
   for (const e of entries) {
     bulletCount += bullets(e);
+    buyInSum += buyIn(e);
     totalCost += entryCost(e);
     cash += e.cashWon;
     bounties += e.bountiesWon;
@@ -103,7 +105,8 @@ export function computeStats(entries: Entry[], sessions: Session[], now: number 
     winnings,
     profit,
     roi: ratio(profit, totalCost),
-    abi: ratio(totalCost, bulletCount),
+    // ABI = average buy-in per tournament registered: re-entries and add-ons don't change it.
+    abi: ratio(buyInSum, tournaments),
     itm,
     itmPct: ratio(itm, tournaments),
     finalTables,

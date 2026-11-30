@@ -96,10 +96,16 @@ describe('computeStats', () => {
   ];
   const st = computeStats(entries, [s1]);
 
-  it('calculates ABI per bullet', () => {
+  it('calculates ABI as the average buy-in per tournament', () => {
     expect(st.bullets).toBe(4);
     expect(st.totalCost).toBe(141);
-    expect(st.abi).toBeCloseTo(141 / 4);
+    // 54, 11 and 22: the re-entry on the first one doesn't change the ABI
+    expect(st.abi).toBeCloseTo((54 + 11 + 22) / 3);
+  });
+
+  it('ABI of a $10 and a $5 tournament is $7.50', () => {
+    const two = [entry('s1', { buyInPrize: 9, buyInRake: 1 }), entry('s1', { buyInPrize: 4.5, buyInRake: 0.5, reEntries: 2 })];
+    expect(computeStats(two, [s1]).abi).toBeCloseTo(7.5);
   });
 
   it('calculates profit, ROI and ITM', () => {

@@ -60,7 +60,7 @@ Starting point for the poker reg tool: a reg logs each session and every buy-in 
 
 - **Total buy-ins** = sum of (buy-in × entries, incl. re-entries and add-ons)
 - **Number of entries**, unique tournaments, re-entry rate
-- **ABI (average buy-in)** = total buy-ins ÷ number of entries
+- **ABI (average buy-in)** = sum of tournament buy-ins ÷ number of tournaments (re-entries and add-ons don't change it; a $10 and a $5 tournament = $7.50 ABI)
 - **Profit** = cash won + bounties + tickets − total buy-ins
 - **ROI** = profit ÷ total buy-ins
 - **ITM %** (in the money), final tables, wins

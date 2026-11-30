@@ -31,7 +31,7 @@ npm run lint
 ## How the numbers work
 
 - **Cost** of a tournament = (prize + rake) × bullets + add-ons. Bullets = 1 + re-entries.
-- **ABI** = total cost ÷ bullets.
+- **ABI (average buy-in)** = sum of the buy-ins of the tournaments registered ÷ number of tournaments. A $10 and a $5 tournament give an ABI of $7.50. Re-entries and add-ons don't change the ABI; they count in the total cost and ROI.
 - **Profit** = cash + bounties + ticket value − cost. **ROI** = profit ÷ cost.
 - **ITM** = cashed or won a ticket (bounties alone don't count).
 - **Final table** = finished top 9 in a field bigger than 9.
