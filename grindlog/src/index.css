@@ -171,3 +171,4 @@ tr.edit-row td { background: var(--bg); }
   .topbar, .actions, .tabs, .period-nav button { display: none; }
   .card, .stat { break-inside: avoid; }
 }
+.hint { color: var(--accent); font-size: 0.78rem; }

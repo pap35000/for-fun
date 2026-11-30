@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseAmount, parseBuyIn } from './parse';
+import { bountyFromName, buyInFromName, parseAmount, parseBuyIn, speedFromName } from './parse';
 
 describe('parseAmount', () => {
   it.each([
@@ -29,5 +29,37 @@ describe('parseBuyIn', () => {
     expect(parseBuyIn('54')).toEqual({ prize: 54, rake: null });
     expect(parseBuyIn('abc')).toBeNull();
     expect(parseBuyIn('50+x')).toBeNull();
+  });
+});
+
+describe('buyInFromName', () => {
+  it.each([
+    ['Bounty Hunters $54', '54'],
+    ['Sunday Special $50+$4', '50+4'],
+    ['Daily $10 + $1 Turbo', '10+1'],
+    ['€10 Turbo', '10'],
+    ['$5.50 Hyper', '5.50'],
+    ['$1M GTD Sunday Million $109', '109'],
+    ['$100,000 GTD Main $215', '215'],
+    ['USDT 22 Daily', '22'],
+    ['Sunday Million', null],
+    ['$50K GTD', null],
+    ['Turbo 54', null],
+  ])('%s -> %s', (name, expected) => {
+    expect(buyInFromName(name)).toBe(expected);
+  });
+});
+
+describe('speed and bounty from name', () => {
+  it('detects speed', () => {
+    expect(speedFromName('Daily Hyper $11')).toBe('Hyper');
+    expect(speedFromName('Turbo $22')).toBe('Turbo');
+    expect(speedFromName('Main Event $215')).toBeNull();
+  });
+  it('detects bounty type', () => {
+    expect(bountyFromName('Mystery Bounty $54')).toBe('Mystery');
+    expect(bountyFromName('Bounty Hunters $54')).toBe('PKO');
+    expect(bountyFromName('Daily PKO $22')).toBe('PKO');
+    expect(bountyFromName('Sunday Million')).toBeNull();
   });
 });

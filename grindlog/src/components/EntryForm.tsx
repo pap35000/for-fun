@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { distinct } from '../lib/calc';
-import { parseAmount, parseBuyIn } from '../lib/parse';
+import { bountyFromName, buyInFromName, parseAmount, parseBuyIn, speedFromName } from '../lib/parse';
 import { newId, useStore } from '../lib/store';
 import { BOUNTY_TYPES, FORMATS, SPEEDS, type BountyType, type Entry, type Format, type Speed } from '../types';
 
@@ -30,6 +30,9 @@ const toFields = (e?: Entry, lastSite?: string): Fields => ({
 });
 
 const n = (s: string) => parseAmount(s) ?? 0;
+
+const AUTO_FIELDS = ['buyInPrize', 'speed', 'bounty'] as const;
+type AutoField = (typeof AUTO_FIELDS)[number];
 const optInt = (s: string) => (s.trim() === '' ? null : Math.max(0, Math.round(n(s))));
 
 interface Props {
@@ -46,7 +49,32 @@ export function EntryForm({ sessionId, entry, onDone }: Props) {
   const [errors, setErrors] = useState<string[]>([]);
   const sites = distinct([...DEFAULT_SITES, ...data.entries.map((e) => e.site)]);
 
-  const set = <K extends keyof Fields>(k: K, v: Fields[K]) => setF((prev) => ({ ...prev, [k]: v }));
+  // Fields the user hasn't typed into yet get filled from the tournament name.
+  const [auto, setAuto] = useState<Set<AutoField>>(() => new Set(entry ? [] : AUTO_FIELDS));
+
+  const set = <K extends keyof Fields>(k: K, v: Fields[K]) => {
+    if ((AUTO_FIELDS as readonly string[]).includes(k)) {
+      // Typing in a field stops auto-fill for it; clearing the buy-in turns it back on.
+      setAuto((prev) => {
+        const next = new Set(prev);
+        if (k === 'buyInPrize' && v === '') next.add('buyInPrize');
+        else next.delete(k as AutoField);
+        return next;
+      });
+    }
+    setF((prev) => ({ ...prev, [k]: v }));
+  };
+
+  const setName = (name: string) => {
+    setF((prev) => {
+      const next = { ...prev, name };
+      if (auto.has('buyInPrize')) next.buyInPrize = buyInFromName(name) ?? '';
+      if (auto.has('speed')) next.speed = speedFromName(name) ?? 'Regular';
+      if (auto.has('bounty')) next.bounty = bountyFromName(name) ?? 'None';
+      return next;
+    });
+  };
+  const filledFromName = auto.has('buyInPrize') && f.buyInPrize !== '';
 
   const submit = (ev: FormEvent) => {
     ev.preventDefault();
@@ -100,6 +128,7 @@ export function EntryForm({ sessionId, entry, onDone }: Props) {
     if (entry) onDone?.();
     else {
       setF(toFields(undefined, f.site));
+      setAuto(new Set(AUTO_FIELDS));
       setShowResults(false);
       onDone?.();
     }
@@ -132,11 +161,18 @@ export function EntryForm({ sessionId, entry, onDone }: Props) {
             <option key={s} value={s} />
           ))}
         </datalist>
-        {text('name', 'Tournament', { required: true, placeholder: 'Bounty Hunters $54' })}
+        <label>
+          <span>Tournament</span>
+          <input value={f.name} onChange={(e) => setName(e.target.value)} required placeholder="Bounty Hunters $54" />
+        </label>
         {select('format', 'Format', FORMATS)}
         {select('speed', 'Speed', SPEEDS)}
         {select('bounty', 'Bounty', BOUNTY_TYPES)}
-        {text('buyInPrize', 'Buy-in (e.g. 54 or 50+4)', { inputMode: 'decimal', placeholder: '50+4', required: true })}
+        <label>
+          <span>Buy-in (e.g. 54 or 50+4)</span>
+          <input value={f.buyInPrize} onChange={(e) => set('buyInPrize', e.target.value)} inputMode="decimal" placeholder="50+4" required />
+          {filledFromName && <small className="hint">Taken from the name. You can change it.</small>}
+        </label>
         {text('buyInRake', 'Rake (if not typed above)', { inputMode: 'decimal', placeholder: '0' })}
         {text('fieldSize', 'Field size', { inputMode: 'numeric', placeholder: 'optional' })}
       </div>
