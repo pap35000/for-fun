@@ -1,19 +1,25 @@
 # for-fun
 For fun activities with agents
 
-## Silly subagents
+## The idea crew
 
-Custom Claude Code subagents live in `.claude/agents/`. Open Claude Code in this repo and ask for one by name, or let Claude pick based on what you ask.
+Five Claude Code subagents in `.claude/agents/`. Each has its own personality, but they all share one interest: **life, success, and creative ideas the world (or the average person) might need.**
 
-| Agent | What it does | Try |
-|---|---|---|
-| `pirate-narrator` | Retells anything as a pirate adventure plus a sea shanty | "Use pirate-narrator to narrate the git log" |
-| `haiku-critic` | Pretentious critic who reviews anything in three haiku | "Have haiku-critic review this README" |
-| `conspiracy-cat` | Mr. Whiskers explains topics via harmless cat conspiracies | "Ask conspiracy-cat why Mondays exist" |
-| `dramatic-weatherman` | Breaking-news forecast for things that aren't weather | "Get dramatic-weatherman to forecast my week" |
-| `medieval-bard` | Turns small events into epic olde-English ballads | "Have medieval-bard sing about my lost sock" |
+| Agent | Who | Role | Try |
+|---|---|---|---|
+| `captain` | Captain Barnacle, a pirate | Big, bold ideas and courage to chase them | "Ask captain for bold ideas about education" |
+| `cat` | Mr. Whiskers, a house cat | Small everyday problems turned into practical ideas | "Ask cat for ideas to make mornings easier" |
+| `storm` | Storm Thunderson, a TV forecaster | Future trends and what people will need next | "Ask storm what jobs people will need in 5 years" |
+| `critic` | Sir Reginald, a refined critic | Stress-tests an idea, then a haiku verdict | "Have critic review my idea for a dog-walking app" |
+| `bard` | Bartholomew, a bard | Life lessons, motivation, and a ballad for your idea | "Ask bard for lessons on starting something new" |
 
-You can also mention one directly with `@agent-pirate-narrator`, or run `/agents` to see, edit or create more.
+Call one by name in Claude Code, @-mention it (`@agent-cat`), or run `/agents` to see and edit them.
+
+### Brainstorm session
+
+Ask for the whole crew at once, for example:
+
+> "Run captain, cat and storm on 'helping people save money', then have critic pick the best idea and bard write its pitch."
 
 ### Make your own
 

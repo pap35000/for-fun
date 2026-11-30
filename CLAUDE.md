@@ -1,6 +1,6 @@
 # for-fun
 
-A playground repo for silly Claude Code subagents (see `.claude/agents/`).
+A playground repo for an "idea crew" of Claude Code subagents (see `.claude/agents/`) that brainstorm about life, success, and ideas the world needs.
 
 ## Git workflow
 
