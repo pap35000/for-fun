@@ -172,3 +172,4 @@ tr.edit-row td { background: var(--bg); }
   .card, .stat { break-inside: avoid; }
 }
 .hint { color: var(--accent); font-size: 0.78rem; }
+.warn-text { color: #d99a2b; }

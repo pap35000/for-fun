@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bountyFromName, buyInFromName, parseAmount, parseBuyIn, speedFromName } from './parse';
+import { bountyFromName, buyInFromName, parseAmount, parseBuyIn, resolveBuyIn, speedFromName } from './parse';
 
 describe('parseAmount', () => {
   it.each([
@@ -44,7 +44,10 @@ describe('buyInFromName', () => {
     ['USDT 22 Daily', '22'],
     ['Sunday Million', null],
     ['$50K GTD', null],
-    ['Turbo 54', null],
+    ['Bounty Hunters 54', '54'],
+    ['Event #12 6-Max', null],
+    ['Daily Freeroll', '0'],
+    ['10,000 GTD', null],
   ])('%s -> %s', (name, expected) => {
     expect(buyInFromName(name)).toBe(expected);
   });
@@ -61,5 +64,20 @@ describe('speed and bounty from name', () => {
     expect(bountyFromName('Bounty Hunters $54')).toBe('PKO');
     expect(bountyFromName('Daily PKO $22')).toBe('PKO');
     expect(bountyFromName('Sunday Million')).toBeNull();
+  });
+});
+
+describe('resolveBuyIn', () => {
+  it('uses prize+rake from the name', () => {
+    expect(resolveBuyIn('Bounty Hunters $50+$4', '')).toEqual({ prize: 50, rake: 4 });
+  });
+  it('treats a single amount as the total and takes the optional rake out of it', () => {
+    expect(resolveBuyIn('Bounty Hunters $54', '')).toEqual({ prize: 54, rake: 0 });
+    expect(resolveBuyIn('Bounty Hunters $54', '4')).toEqual({ prize: 50, rake: 4 });
+  });
+  it('explains what is missing', () => {
+    expect(resolveBuyIn('Sunday Million', '')).toHaveProperty('error');
+    expect(resolveBuyIn('Daily $10', '20')).toHaveProperty('error');
+    expect(resolveBuyIn('Daily $10', 'abc')).toHaveProperty('error');
   });
 });

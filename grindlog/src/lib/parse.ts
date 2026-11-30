@@ -54,7 +54,29 @@ export function buyInFromName(name: string): string | null {
     if (m[2] || m[3]) continue; // "$1M", "$50K", "$10,000 GTD"
     return m[1];
   }
-  return null;
+
+  if (/freeroll/i.test(name)) return '0';
+
+  // Last resort: a plain number, e.g. "Bounty Hunters 54". Skip "#12", "$50K", "10,000 GTD", "6-max".
+  const bare = [...name.matchAll(new RegExp(String.raw`(?<![#\d.,-])(${AMOUNT})(?![\d.,]*\s*(?:[kKmM]\b|gtd|guarantee|-?max|x\b))`, 'gi'))];
+  return bare.length ? bare[bare.length - 1][1] : null;
+}
+
+export type BuyInResult = { prize: number; rake: number } | { error: string };
+
+/**
+ * Work out the buy-in from the tournament name plus an optional rake.
+ * "$50+$4" gives prize 50 and rake 4. "$54" with rake 4 gives prize 50 and rake 4 (54 is the total).
+ */
+export function resolveBuyIn(name: string, rakeText: string): BuyInResult {
+  const fromName = buyInFromName(name);
+  const parsed = fromName == null ? null : parseBuyIn(fromName);
+  if (!parsed) return { error: 'Add the buy-in to the tournament name, e.g. "Daily Turbo $22" or "Bounty Hunters $50+$4".' };
+  if (parsed.rake != null) return { prize: parsed.prize, rake: parsed.rake };
+  const rake = rakeText.trim() === '' ? 0 : parseAmount(rakeText);
+  if (rake == null || rake < 0) return { error: 'Rake must be a number, e.g. 4.' };
+  if (rake > parsed.prize) return { error: `Rake (${rake}) can't be more than the buy-in (${parsed.prize}).` };
+  return { prize: parsed.prize - rake, rake };
 }
 
 /** "Turbo", "Hyper" in a tournament name. */
