@@ -62,6 +62,7 @@ section { display: flex; flex-direction: column; gap: 0.5rem; }
 
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
 .hero { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.card.warn { border-color: #d99a2b; }
 .hero.live { border-color: var(--live); }
 .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
 .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 1rem; }
@@ -89,6 +90,7 @@ button.big { padding: 0.75rem 1.4rem; font-size: 1.05rem; }
 button.danger { color: var(--neg); }
 button.link { border: none; background: none; color: var(--accent); padding: 0.25rem 0; }
 .small-btn { padding: 0.25rem 0.55rem; font-size: 0.8rem; margin-left: 0.25rem; }
+.form-errors { color: var(--neg); margin: 0.5rem 0 0; padding-left: 1.2rem; font-size: 0.9rem; }
 .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: end; margin-top: 0.75rem; }
 
 .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.75rem; margin-bottom: 0.5rem; }

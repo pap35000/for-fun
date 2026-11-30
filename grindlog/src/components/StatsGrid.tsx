@@ -11,16 +11,18 @@ interface Metric {
   signed?: boolean;
   /** For deltas: is a higher value better? */
   higherIsBetter?: boolean;
+  /** Shown under a '–' so it's clear why there's no value. */
+  emptyHint?: string;
 }
 
 const MAIN: Metric[] = [
   { key: 'profit', label: 'Profit', kind: 'money', signed: true, higherIsBetter: true },
-  { key: 'roi', label: 'ROI', kind: 'pct', signed: true, higherIsBetter: true },
-  { key: 'abi', label: 'ABI', kind: 'money' },
+  { key: 'roi', label: 'ROI', kind: 'pct', signed: true, higherIsBetter: true, emptyHint: 'needs a buy-in' },
+  { key: 'abi', label: 'ABI', kind: 'money', emptyHint: 'no tournaments' },
   { key: 'tournaments', label: 'Tournaments', kind: 'int' },
-  { key: 'itmPct', label: 'ITM', kind: 'pct', higherIsBetter: true },
+  { key: 'itmPct', label: 'ITM', kind: 'pct', higherIsBetter: true, emptyHint: 'no tournaments' },
   { key: 'hours', label: 'Hours', kind: 'hours' },
-  { key: 'hourly', label: 'Hourly', kind: 'money', signed: true, higherIsBetter: true },
+  { key: 'hourly', label: 'Hourly', kind: 'money', signed: true, higherIsBetter: true, emptyHint: 'shown after 15 min of play' },
   { key: 'totalCost', label: 'Total buy-ins', kind: 'money' },
 ];
 
@@ -31,10 +33,10 @@ const EXTRA: Metric[] = [
   { key: 'wins', label: 'Wins', kind: 'int', higherIsBetter: true },
   { key: 'biggestScore', label: 'Biggest score', kind: 'money' },
   { key: 'profitWithoutBiggest', label: 'Profit w/o biggest', kind: 'money', signed: true, higherIsBetter: true },
-  { key: 'bountyShare', label: 'Bounty share', kind: 'pct' },
+  { key: 'bountyShare', label: 'Bounty share', kind: 'pct', emptyHint: 'nothing won yet' },
   { key: 'rake', label: 'Rake paid', kind: 'money', higherIsBetter: false },
-  { key: 'rakePct', label: 'Rake % of buy-ins', kind: 'pct', higherIsBetter: false },
-  { key: 'tournamentsPerHour', label: 'Tournaments / hour', kind: 'num' },
+  { key: 'rakePct', label: 'Rake % of buy-ins', kind: 'pct', higherIsBetter: false, emptyHint: 'needs a buy-in' },
+  { key: 'tournamentsPerHour', label: 'Tournaments / hour', kind: 'num', emptyHint: 'shown after 15 min of play' },
 ];
 
 export function StatsGrid({ stats, compare, extended = false }: { stats: Stats; compare?: Stats; extended?: boolean }) {
@@ -67,6 +69,7 @@ export function StatsGrid({ stats, compare, extended = false }: { stats: Stats; 
           <div className="stat" key={m.key}>
             <div className="stat-label">{m.label}</div>
             <div className={`stat-value ${m.signed ? tone(v) : ''}`}>{fmt(m.kind, v)}</div>
+            {!compare && v == null && m.emptyHint && <div className="stat-delta">{m.emptyHint}</div>}
             {compare && (
               <div className={`stat-delta ${deltaTone}`}>
                 {delta == null ? 'no previous data' : `${delta >= 0 ? '+' : ''}${fmt(m.kind, delta)}`}

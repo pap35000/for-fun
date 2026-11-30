@@ -1,10 +1,12 @@
 import { Link, useParams } from 'react-router-dom';
 import { EntryTable } from '../components/EntryTable';
 import { StatsGrid } from '../components/StatsGrid';
-import { computeStats, distinct, filterByRange, sessionDay, sessionHours } from '../lib/calc';
+import { buyIn, computeStats, distinct, filterByRange, sessionDay, sessionHours } from '../lib/calc';
 import { addDays, formatHours, monthRange, weekRange } from '../lib/dates';
 import { pct, tone, useMoney } from '../lib/format';
 import { useStore } from '../lib/store';
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export function SessionReport() {
   const { id } = useParams();
@@ -15,6 +17,7 @@ export function SessionReport() {
 
   const entries = data.entries.filter((e) => e.sessionId === session.id);
   const stats = computeStats(entries, [session]);
+  const freeEntries = entries.filter((e) => buyIn(e) === 0);
   const day = sessionDay(session);
 
   // Previous 30 days, excluding this session, as the "usual" baseline.
@@ -69,9 +72,18 @@ export function SessionReport() {
         <div className="stat-label">Session result</div>
         <div className="big-number">{money(stats.profit)}</div>
         <div className="muted">
-          {stats.tournaments} tournaments · {stats.bullets} bullets · {money(stats.totalCost)} invested · ROI {pct(stats.roi)} · rake paid {money(stats.rake)}
+          {plural(stats.tournaments, 'tournament')} · {plural(stats.bullets, 'bullet')} · {money(stats.totalCost)} invested · ROI {pct(stats.roi)} · rake paid {money(stats.rake)}
         </div>
       </div>
+
+      {freeEntries.length > 0 && (
+        <div className="card warn">
+          <strong>{plural(freeEntries.length, 'tournament')} saved with a 0 buy-in</strong>
+          <p className="small">
+            {freeEntries.map((e) => e.name).join(', ')}. If these weren't freerolls, open <Link to={`/session/${session.id}`}>Edit</Link> and fix the buy-in, otherwise ROI and ABI will be wrong.
+          </p>
+        </div>
+      )}
 
       <StatsGrid stats={stats} extended />
 

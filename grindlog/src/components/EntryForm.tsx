@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { distinct } from '../lib/calc';
+import { parseAmount, parseBuyIn } from '../lib/parse';
 import { newId, useStore } from '../lib/store';
 import { BOUNTY_TYPES, FORMATS, SPEEDS, type BountyType, type Entry, type Format, type Speed } from '../types';
 
@@ -16,8 +17,8 @@ const toFields = (e?: Entry, lastSite?: string): Fields => ({
   format: e?.format ?? 'MTT',
   speed: e?.speed ?? 'Regular',
   bounty: e?.bounty ?? 'None',
-  buyInPrize: e ? String(e.buyInPrize) : '',
-  buyInRake: e ? String(e.buyInRake) : '',
+  buyInPrize: e ? (e.buyInRake ? `${e.buyInPrize}+${e.buyInRake}` : String(e.buyInPrize)) : '',
+  buyInRake: '',
   reEntries: e ? String(e.reEntries) : '0',
   addOnCost: e ? String(e.addOnCost) : '0',
   fieldSize: e?.fieldSize != null ? String(e.fieldSize) : '',
@@ -28,10 +29,7 @@ const toFields = (e?: Entry, lastSite?: string): Fields => ({
   notes: e?.notes ?? '',
 });
 
-const n = (s: string) => {
-  const v = parseFloat(s.replace(',', '.'));
-  return isFinite(v) ? v : 0;
-};
+const n = (s: string) => parseAmount(s) ?? 0;
 const optInt = (s: string) => (s.trim() === '' ? null : Math.max(0, Math.round(n(s))));
 
 interface Props {
@@ -45,6 +43,7 @@ export function EntryForm({ sessionId, entry, onDone }: Props) {
   const lastSite = data.entries.length ? data.entries[data.entries.length - 1].site : undefined;
   const [f, setF] = useState<Fields>(() => toFields(entry, lastSite));
   const [showResults, setShowResults] = useState(!!entry);
+  const [errors, setErrors] = useState<string[]>([]);
   const sites = distinct([...DEFAULT_SITES, ...data.entries.map((e) => e.site)]);
 
   const set = <K extends keyof Fields>(k: K, v: Fields[K]) => setF((prev) => ({ ...prev, [k]: v }));
@@ -52,6 +51,32 @@ export function EntryForm({ sessionId, entry, onDone }: Props) {
   const submit = (ev: FormEvent) => {
     ev.preventDefault();
     if (!f.site.trim() || !f.name.trim()) return;
+
+    // Validate amounts instead of silently saving 0.
+    const problems: string[] = [];
+    const buy = parseBuyIn(f.buyInPrize);
+    if (!buy) problems.push('Enter the buy-in, e.g. 50, 54 or 50+4 (use 0 for a freeroll).');
+    let rake = buy?.rake ?? null;
+    if (rake == null) {
+      rake = f.buyInRake.trim() === '' ? 0 : parseAmount(f.buyInRake);
+      if (rake == null) problems.push('Rake must be a number, e.g. 4.');
+    }
+    const amounts: [string, keyof Fields][] = [
+      ['Re-entries', 'reEntries'],
+      ['Add-ons / rebuys cost', 'addOnCost'],
+      ['Field size', 'fieldSize'],
+      ['Finish position', 'finish'],
+      ['Cash won', 'cashWon'],
+      ['Bounties won', 'bountiesWon'],
+      ['Ticket value won', 'ticketValue'],
+    ];
+    for (const [label, k] of amounts) {
+      const v = f[k] as string;
+      if (v.trim() !== '' && parseAmount(v) == null) problems.push(`${label} must be a number.`);
+    }
+    setErrors(problems);
+    if (problems.length || !buy || rake == null) return;
+
     saveEntry({
       id: entry?.id ?? newId(),
       sessionId,
@@ -60,8 +85,8 @@ export function EntryForm({ sessionId, entry, onDone }: Props) {
       format: f.format,
       speed: f.speed,
       bounty: f.bounty,
-      buyInPrize: Math.max(0, n(f.buyInPrize)),
-      buyInRake: Math.max(0, n(f.buyInRake)),
+      buyInPrize: Math.max(0, buy.prize),
+      buyInRake: Math.max(0, rake),
       reEntries: Math.max(0, Math.round(n(f.reEntries))),
       addOnCost: Math.max(0, n(f.addOnCost)),
       fieldSize: optInt(f.fieldSize),
@@ -111,8 +136,8 @@ export function EntryForm({ sessionId, entry, onDone }: Props) {
         {select('format', 'Format', FORMATS)}
         {select('speed', 'Speed', SPEEDS)}
         {select('bounty', 'Bounty', BOUNTY_TYPES)}
-        {money('buyInPrize', 'Buy-in (prize part)')}
-        {money('buyInRake', 'Rake')}
+        {text('buyInPrize', 'Buy-in (e.g. 54 or 50+4)', { inputMode: 'decimal', placeholder: '50+4', required: true })}
+        {text('buyInRake', 'Rake (if not typed above)', { inputMode: 'decimal', placeholder: '0' })}
         {text('fieldSize', 'Field size', { inputMode: 'numeric', placeholder: 'optional' })}
       </div>
 
@@ -136,6 +161,12 @@ export function EntryForm({ sessionId, entry, onDone }: Props) {
         <button type="button" className="link" onClick={() => setShowResults(true)}>
           + Add result now (you can also fill it in later)
         </button>
+      )}
+
+      {errors.length > 0 && (
+        <ul className="form-errors" role="alert">
+          {errors.map((e) => <li key={e}>{e}</li>)}
+        </ul>
       )}
 
       <div className="actions">
