@@ -43,13 +43,13 @@ const SYNC_LABEL: Record<SyncStatus, string> = {
 
 function AccountMenu() {
   const { session, signOut } = useAuth();
-  const { sync, retrySync } = useStore();
+  const { sync, syncError, retrySync } = useStore();
   const [open, setOpen] = useState(false);
   if (!session) return null;
   const failed = sync === 'load-error' || sync === 'save-error';
   return (
     <div className="account">
-      <span className={`sync ${failed ? 'neg' : 'muted'}`} role="status">
+      <span className={`sync ${failed ? 'neg' : 'muted'}`} role="status" title={failed ? syncError : undefined}>
         {SYNC_LABEL[sync]}
         {failed && (
           <button className="link small" onClick={retrySync}>
@@ -71,6 +71,22 @@ function AccountMenu() {
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+function SyncProblem() {
+  const { sync, syncError, retrySync } = useStore();
+  if (sync !== 'load-error' && sync !== 'save-error') return null;
+  return (
+    <div className="card warn import-banner" role="alert">
+      <p>
+        <strong>{sync === 'load-error' ? "Couldn't load your data, so changes aren't being saved to your account yet." : "Your latest changes aren't saved to your account yet."}</strong>
+      </p>
+      <p className="small">{syncError}</p>
+      <div className="actions">
+        <button className="primary" onClick={retrySync}>Retry</button>
+      </div>
+    </div>
+  );
+}
 
 function ImportBanner() {
   const { importOffer, acceptImport, dismissImport } = useStore();
@@ -119,6 +135,7 @@ function Shell() {
     <Router>
       <Nav />
       <main>
+        <SyncProblem />
         <ImportBanner />
 
           <Routes>

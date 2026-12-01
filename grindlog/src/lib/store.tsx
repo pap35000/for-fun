@@ -26,6 +26,17 @@ function load(key: string): AppData {
   }
 }
 
+/** Turn Supabase database errors into something a person can act on. */
+export function explainDbError(error: { message?: string; code?: string }): string {
+  const msg = error.message ?? '';
+  if (error.code === 'PGRST205' || error.code === '42P01' || /could not find the table|does not exist/i.test(msg))
+    return 'The database table is missing. In Supabase open SQL Editor, run the file grindlog/supabase/schema.sql, then click Retry.';
+  if (error.code === '42501' || /permission denied|row-level security/i.test(msg))
+    return 'The database refused access. Run grindlog/supabase/schema.sql again in the Supabase SQL Editor, then click Retry.';
+  if (/failed to fetch|network/i.test(msg)) return "Can't reach the server. Check your internet connection, then click Retry.";
+  return msg || 'Unknown error from the server.';
+}
+
 const hasData = (d: AppData) => d.sessions.length > 0 || d.entries.length > 0;
 
 export const newId = () =>
@@ -53,6 +64,8 @@ interface Store {
   data: AppData;
   activeSession: Session | null;
   sync: SyncStatus;
+  /** Plain-language reason when loading or saving failed. */
+  syncError: string;
   retrySync: () => void;
   /** Data found in this browser from before the account existed, offered for import once. */
   importOffer: AppData | null;
@@ -79,6 +92,7 @@ export function StoreProvider({ children, userId }: { children: ReactNode; userI
   const [data, setData] = useState<AppData>(() => load(key));
   const [sync, setSync] = useState<SyncStatus>(cloud ? 'loading' : 'local');
   const [importOffer, setImportOffer] = useState<AppData | null>(null);
+  const [syncError, setSyncError] = useState('');
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [saveAttempt, setSaveAttempt] = useState(0);
   const loaded = useRef(!cloud);
@@ -106,9 +120,11 @@ export function StoreProvider({ children, userId }: { children: ReactNode; userI
       .then(({ data: row, error }) => {
         if (cancelled) return;
         if (error) {
+          setSyncError(explainDbError(error));
           setSync('load-error');
           return;
         }
+        setSyncError('');
         if (row?.data) {
           skipNextSave.current = true;
           setData({ ...emptyData(), ...(row.data as AppData) });
@@ -143,7 +159,10 @@ export function StoreProvider({ children, userId }: { children: ReactNode; userI
       client
         .from(DATA_TABLE)
         .upsert({ user_id: userId, data, updated_at: new Date().toISOString() })
-        .then(({ error }) => setSync(error ? 'save-error' : 'saved'));
+        .then(({ error }) => {
+          setSyncError(error ? explainDbError(error) : '');
+          setSync(error ? 'save-error' : 'saved');
+        });
     }, 800);
     return () => clearTimeout(t);
   }, [data, cloud, userId, saveAttempt]);
@@ -177,6 +196,7 @@ export function StoreProvider({ children, userId }: { children: ReactNode; userI
       data,
       activeSession: data.sessions.find((s) => !s.endedAt) ?? null,
       sync,
+      syncError,
       retrySync: () => (sync === 'load-error' ? setLoadAttempt((n) => n + 1) : setSaveAttempt((n) => n + 1)),
       importOffer,
       acceptImport: () => {
@@ -208,7 +228,7 @@ export function StoreProvider({ children, userId }: { children: ReactNode; userI
       deleteReport: (id) => setData((d) => ({ ...d, savedReports: d.savedReports.filter((r) => r.id !== id) })),
       replaceAll: (next) => setData({ ...emptyData(), ...next }),
     }),
-    [data, startSession, sync, importOffer, userId],
+    [data, startSession, sync, syncError, importOffer, userId],
   );
 
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
