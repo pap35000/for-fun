@@ -18,7 +18,6 @@ const DESCRIPTIONS: Record<string, string> = {
   finalTables: 'Top 9 finishes in fields bigger than 9',
   wins: 'Tournaments won',
   biggestScore: 'Largest single cash',
-  profitWithoutBiggest: 'Profit if the biggest cash had not happened',
   bountyShare: 'Bounties as a % of everything won',
   rake: 'Total rake paid',
   rakePct: 'Rake as a % of buy-ins',

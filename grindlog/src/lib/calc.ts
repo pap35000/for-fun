@@ -58,7 +58,6 @@ export interface Stats {
   rake: number;
   rakePct: number | null;
   biggestScore: number;
-  profitWithoutBiggest: number;
   bountyShare: number | null;
   hours: number;
   hourly: number | null;
@@ -70,15 +69,11 @@ export const MIN_HOURS = 0.25;
 
 const ratio = (a: number, b: number) => (b > 0 ? a / b : null);
 
-/**
- * Biggest single score: the best tournament result or the biggest amount added in a session's Cashes box.
- * "Profit without it" removes that tournament's profit, or that cash (its buy-in isn't known).
- */
-function biggestScoreOf(best: Entry | null, cashes: number[], profit: number) {
+/** Biggest single score: the best tournament result or the biggest amount added in a session's Cashes box. */
+function biggestScoreOf(best: Entry | null, cashes: number[]): number {
   const bestEntry = best ? entryWinnings(best) : 0;
   const bestCash = cashes.length ? Math.max(...cashes) : 0;
-  if (bestCash > bestEntry) return { biggestScore: bestCash, profitWithoutBiggest: profit - bestCash };
-  return { biggestScore: bestEntry, profitWithoutBiggest: best ? profit - entryProfit(best) : profit };
+  return Math.max(bestEntry, bestCash);
 }
 
 /**
@@ -137,7 +132,7 @@ export function computeStats(entries: Entry[], sessions: Session[], now: number 
     wins,
     rake,
     rakePct: ratio(rake, totalCost),
-    ...biggestScoreOf(biggest, includeLump ? sessions.flatMap(sessionCashes) : [], profit),
+    biggestScore: biggestScoreOf(biggest, includeLump ? sessions.flatMap(sessionCashes) : []),
     bountyShare: ratio(bounties, winnings),
     hours,
     // Per-hour numbers are meaningless for very short sessions, so need at least 15 minutes.

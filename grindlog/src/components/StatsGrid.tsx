@@ -33,7 +33,6 @@ export const EXTRA: Metric[] = [
   { key: 'finalTables', label: 'Final tables', kind: 'int', higherIsBetter: true },
   { key: 'wins', label: 'Wins', kind: 'int', higherIsBetter: true },
   { key: 'biggestScore', label: 'Biggest score', kind: 'money' },
-  { key: 'profitWithoutBiggest', label: 'Profit w/o biggest', kind: 'money', signed: true, higherIsBetter: true },
   { key: 'bountyShare', label: 'Bounty share', kind: 'pct', emptyHint: 'nothing won yet' },
   { key: 'rake', label: 'Rake paid', kind: 'money', higherIsBetter: false },
   { key: 'rakePct', label: 'Rake % of buy-ins', kind: 'pct', higherIsBetter: false, emptyHint: 'needs a buy-in' },

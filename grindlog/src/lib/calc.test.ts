@@ -125,7 +125,6 @@ describe('computeStats', () => {
     expect(st.hours).toBeCloseTo(4);
     expect(st.hourly).toBeCloseTo(174 / 4);
     expect(st.biggestScore).toBe(300);
-    expect(st.profitWithoutBiggest).toBe(174 - 289);
     expect(st.reEntryRate).toBeCloseTo(1 / 3);
   });
 
@@ -251,12 +250,10 @@ describe('biggest score', () => {
     const s = session('bx', new Date(2026, 10, 2, 18).toISOString(), 3, { cashes: [5, 120, 8] });
     const st = computeStats([entry('bx', { cashWon: 60 })], [s]);
     expect(st.biggestScore).toBe(120);
-    expect(st.profitWithoutBiggest).toBe(st.profit - 120);
   });
   it('uses the tournament result when it is bigger', () => {
     const s = session('by', new Date(2026, 10, 2, 18).toISOString(), 3, { cashes: [20] });
     const st = computeStats([entry('by', { cashWon: 300 })], [s]);
     expect(st.biggestScore).toBe(300);
-    expect(st.profitWithoutBiggest).toBe(st.profit - (300 - 54));
   });
 });
