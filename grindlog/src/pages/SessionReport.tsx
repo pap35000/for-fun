@@ -5,6 +5,7 @@ import { StatsGrid } from '../components/StatsGrid';
 import { buyIn, computeStats, distinct, filterByRange, sessionDay, sessionHours } from '../lib/calc';
 import { addDays, formatHours, monthRange, weekRange } from '../lib/dates';
 import { pct, tone, useMoney } from '../lib/format';
+import { useHiddenStats } from '../lib/settings';
 import { useStore } from '../lib/store';
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -13,6 +14,7 @@ export function SessionReport() {
   const { id } = useParams();
   const { data } = useStore();
   const money = useMoney();
+  const hidden = useHiddenStats();
   const session = data.sessions.find((s) => s.id === id);
   if (!session) return <div className="page"><p>Session not found. <Link to="/">Go home</Link></p></div>;
 
@@ -73,7 +75,8 @@ export function SessionReport() {
         <div className="stat-label">Session result</div>
         <div className="big-number">{money(stats.profit)}</div>
         <div className="muted">
-          {plural(stats.tournaments, 'tournament')} · {plural(stats.bullets, 'bullet')} · {money(stats.totalCost)} invested · ROI {pct(stats.roi)} · rake paid {money(stats.rake)}
+          {plural(stats.tournaments, 'tournament')} · {plural(stats.bullets, 'bullet')} · {money(stats.totalCost)} invested · ROI {pct(stats.roi)}
+          {!hidden.has('rake') && ` · rake paid ${money(stats.rake)}`}
         </div>
       </div>
 

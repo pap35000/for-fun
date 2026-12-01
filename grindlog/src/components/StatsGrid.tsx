@@ -1,10 +1,11 @@
 import type { Stats } from '../lib/calc';
 import { formatHours } from '../lib/dates';
 import { num, pct, tone, useMoney } from '../lib/format';
+import { useHiddenStats } from '../lib/settings';
 
 type Kind = 'money' | 'pct' | 'num' | 'int' | 'hours';
 
-interface Metric {
+export interface Metric {
   key: keyof Stats;
   label: string;
   kind: Kind;
@@ -15,7 +16,7 @@ interface Metric {
   emptyHint?: string;
 }
 
-const MAIN: Metric[] = [
+export const MAIN: Metric[] = [
   { key: 'profit', label: 'Profit', kind: 'money', signed: true, higherIsBetter: true },
   { key: 'roi', label: 'ROI', kind: 'pct', signed: true, higherIsBetter: true, emptyHint: 'needs a buy-in' },
   { key: 'abi', label: 'ABI', kind: 'money', emptyHint: 'no tournaments' },
@@ -26,7 +27,7 @@ const MAIN: Metric[] = [
   { key: 'totalCost', label: 'Total buy-ins', kind: 'money' },
 ];
 
-const EXTRA: Metric[] = [
+export const EXTRA: Metric[] = [
   { key: 'bullets', label: 'Bullets fired', kind: 'int' },
   { key: 'reEntryRate', label: 'Re-entry rate', kind: 'pct' },
   { key: 'finalTables', label: 'Final tables', kind: 'int', higherIsBetter: true },
@@ -55,7 +56,8 @@ export function StatsGrid({ stats, compare, extended = false }: { stats: Stats; 
         return num(v);
     }
   };
-  const metrics = extended ? [...MAIN, ...EXTRA] : MAIN;
+  const hidden = useHiddenStats();
+  const metrics = (extended ? [...MAIN, ...EXTRA] : MAIN).filter((m) => !hidden.has(m.key));
 
   return (
     <div className="stats-grid">

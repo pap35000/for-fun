@@ -226,3 +226,7 @@ button.armed { background: var(--neg); color: #fff; border-color: var(--neg); }
 .cash-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
 .cash-chip { display: inline-flex; align-items: center; gap: 0.1rem; background: var(--chip); border-radius: 999px; padding: 0.15rem 0.2rem 0.15rem 0.7rem; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
 .cashes .cash-form label.grow { flex: 0 1 240px; }
+.stat-toggles { border: 1px solid var(--border); border-radius: 10px; padding: 0.5rem 0.9rem 0.7rem; margin: 0; }
+.stat-toggles legend { font-weight: 600; padding: 0 0.3rem; }
+.toggle-row { margin: 0.35rem 0; align-items: flex-start; }
+.toggle-row input { margin-top: 0.2rem; }

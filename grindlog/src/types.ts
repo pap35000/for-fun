@@ -66,7 +66,12 @@ export interface Rakeback {
 export interface Settings {
   currency: string;
   startingBankroll: number;
+  /** Stats the player chose not to see. Missing means the default (DEFAULT_HIDDEN_STATS). */
+  hiddenStats?: string[];
 }
+
+/** Hidden until the player switches them on in Settings. */
+export const DEFAULT_HIDDEN_STATS = ['finalTables', 'wins', 'bountyShare', 'rake', 'rakePct'];
 
 export const GROUP_BYS = ['day', 'week', 'month', 'site', 'format', 'speed', 'tier', 'name'] as const;
 export type GroupBy = (typeof GROUP_BYS)[number];

@@ -13,6 +13,7 @@ import { Reports } from './pages/Reports';
 import { SessionPage } from './pages/SessionPage';
 import { SessionReport } from './pages/SessionReport';
 import { Sessions } from './pages/Sessions';
+import { Settings } from './pages/Settings';
 
 const THEMES: [ThemeChoice, string][] = [
   ['light', 'Light'],
@@ -142,6 +143,7 @@ function Nav() {
         <NavLink to="/sessions">Sessions</NavLink>
         <NavLink to="/reports">Reports</NavLink>
         <NavLink to="/bankroll">Bankroll</NavLink>
+        <NavLink to="/settings">Settings</NavLink>
       </nav>
       <ThemeSwitch />
       {ACCOUNTS_ENABLED && <AccountMenu />}
@@ -170,6 +172,7 @@ function Shell() {
             <Route path="/session/:id/report" element={<SessionReport />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/bankroll" element={<Bankroll />} />
+            <Route path="/settings" element={<Settings />} />
           </Routes>
       </main>
     </Router>
