@@ -8,6 +8,27 @@ A private online copy runs at https://claude.ai/artifact/1HWCmJAUp6Necn3JuWU1Nm 
 To update it after a change: `npm run build:artifact`, then republish `dist-artifact/index.html` with its `assets/` files.
 That build has no CSV/backup downloads or printing (the page's sandbox blocks them) and doesn't keep the current screen on reload.
 
+## Accounts (register / log in)
+
+This branch adds accounts with [Supabase](https://supabase.com) (free tier). Data is saved to the account, so it's the same on every PC.
+Without the Supabase keys the app runs exactly as before, local-only with no log in. The published claude.ai page never uses accounts.
+
+One-time setup:
+
+1. Create a free account at supabase.com and a **New project** (any name, pick a region close to your players, save the database password somewhere safe).
+2. In the project: **SQL Editor → New query**, paste the contents of `supabase/schema.sql`, click **Run**.
+3. **Project Settings → API**: copy the **Project URL** and the **anon public** key.
+4. In the `grindlog` folder, copy `.env.example` to `.env.local` and paste the two values in. `.env.local` is not committed.
+5. Restart `npm run dev`. You'll see the log in / register screen.
+6. Optional, under **Authentication → URL Configuration**: set **Site URL** to the address the app runs on (e.g. `http://localhost:5173`) so the confirmation and password-reset emails link back to it. Under **Authentication → Providers → Email** you can switch "Confirm email" off while testing.
+
+How it works:
+
+- Each account has one row in the `user_data` table holding all its data. Row Level Security makes sure an account can only read and write its own row.
+- Changes save automatically about a second after each edit. The top bar shows **Saving… / Saved**, or **Not saved yet** with a Retry button if the connection drops. A copy is also kept in the browser.
+- On the first log in, if the browser has data from before accounts, the app offers to import it.
+- If the same account is open on two PCs at once, the last save wins. Fine for one player per account; to be improved later.
+
 ## Run it
 
 ```bash

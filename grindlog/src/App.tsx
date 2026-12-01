@@ -1,7 +1,11 @@
 import { HashRouter, MemoryRouter, NavLink, Route, Routes } from 'react-router-dom';
+import { useState } from 'react';
+import { AuthProvider, useAuth } from './lib/auth';
 import { IN_ARTIFACT } from './lib/env';
-import { StoreProvider, useStore } from './lib/store';
+import { StoreProvider, useStore, type SyncStatus } from './lib/store';
+import { ACCOUNTS_ENABLED } from './lib/supabase';
 import { useTheme, type ThemeChoice } from './lib/theme';
+import { AuthScreen, NewPasswordScreen } from './pages/AuthScreen';
 import { Bankroll } from './pages/Bankroll';
 import { Home } from './pages/Home';
 import { Reports } from './pages/Reports';
@@ -28,6 +32,63 @@ function ThemeSwitch() {
   );
 }
 
+const SYNC_LABEL: Record<SyncStatus, string> = {
+  local: '',
+  loading: 'Loading…',
+  saving: 'Saving…',
+  saved: 'Saved',
+  'load-error': "Couldn't load your data",
+  'save-error': 'Not saved yet',
+};
+
+function AccountMenu() {
+  const { session, signOut } = useAuth();
+  const { sync, retrySync } = useStore();
+  const [open, setOpen] = useState(false);
+  if (!session) return null;
+  const failed = sync === 'load-error' || sync === 'save-error';
+  return (
+    <div className="account">
+      <span className={`sync ${failed ? 'neg' : 'muted'}`} role="status">
+        {SYNC_LABEL[sync]}
+        {failed && (
+          <button className="link small" onClick={retrySync}>
+            Retry
+          </button>
+        )}
+      </span>
+      <button className="small-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {session.user.email}
+      </button>
+      {open && (
+        <div className="account-pop card">
+          <p className="small muted">Signed in as {session.user.email}</p>
+          <button onClick={() => signOut()}>Log out</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+function ImportBanner() {
+  const { importOffer, acceptImport, dismissImport } = useStore();
+  if (!importOffer) return null;
+  return (
+    <div className="card warn import-banner">
+      <p>
+        <strong>Bring your existing data into your account?</strong> This browser has {plural(importOffer.sessions.length, 'session')} and{' '}
+        {plural(importOffer.entries.length, 'tournament')} from before you registered.
+      </p>
+      <div className="actions">
+        <button className="primary" onClick={acceptImport}>Import them</button>
+        <button onClick={dismissImport}>Start fresh</button>
+      </div>
+    </div>
+  );
+}
+
 function Nav() {
   const { activeSession } = useStore();
   return (
@@ -42,6 +103,7 @@ function Nav() {
         <NavLink to="/bankroll">Bankroll</NavLink>
       </nav>
       <ThemeSwitch />
+      {ACCOUNTS_ENABLED && <AccountMenu />}
       </div>
     </header>
   );
@@ -50,12 +112,15 @@ function Nav() {
 // The published page keeps only simple URL hashes, so it routes in memory instead.
 const Router = IN_ARTIFACT ? MemoryRouter : HashRouter;
 
-export default function App() {
+function Shell() {
+  const { sync } = useStore();
+  if (sync === 'loading') return <div className="center-msg muted">Loading your data…</div>;
   return (
-    <StoreProvider>
-      <Router>
-        <Nav />
-        <main>
+    <Router>
+      <Nav />
+      <main>
+        <ImportBanner />
+
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/sessions" element={<Sessions />} />
@@ -64,8 +129,34 @@ export default function App() {
             <Route path="/reports" element={<Reports />} />
             <Route path="/bankroll" element={<Bankroll />} />
           </Routes>
-        </main>
-      </Router>
+      </main>
+    </Router>
+  );
+}
+
+/** With accounts on: log in first, then load that account's data. Without: the local-only app as before. */
+function Gate() {
+  const { session, loading, recovery } = useAuth();
+  if (!ACCOUNTS_ENABLED)
+    return (
+      <StoreProvider>
+        <Shell />
+      </StoreProvider>
+    );
+  if (loading) return <div className="center-msg muted">Loading…</div>;
+  if (recovery) return <NewPasswordScreen />;
+  if (!session) return <AuthScreen />;
+  return (
+    <StoreProvider key={session.user.id} userId={session.user.id}>
+      <Shell />
     </StoreProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <Gate />
+    </AuthProvider>
   );
 }
