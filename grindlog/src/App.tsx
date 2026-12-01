@@ -6,6 +6,7 @@ import { StoreProvider, useStore, type SyncStatus } from './lib/store';
 import { ACCOUNTS_ENABLED } from './lib/supabase';
 import { useTheme, type ThemeChoice } from './lib/theme';
 import { AuthScreen, NewPasswordScreen } from './pages/AuthScreen';
+import { ProfileGate, useProfile } from './pages/ProfileGate';
 import { Bankroll } from './pages/Bankroll';
 import { Home } from './pages/Home';
 import { Reports } from './pages/Reports';
@@ -44,6 +45,7 @@ const SYNC_LABEL: Record<SyncStatus, string> = {
 function AccountMenu() {
   const { session, signOut } = useAuth();
   const { sync, syncError, retrySync } = useStore();
+  const profile = useProfile();
   const [open, setOpen] = useState(false);
   if (!session) return null;
   const failed = sync === 'load-error' || sync === 'save-error';
@@ -58,11 +60,15 @@ function AccountMenu() {
         )}
       </span>
       <button className="small-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {session.user.email}
+        {profile?.username ?? session.user.email}
       </button>
       {open && (
         <div className="account-pop card">
-          <p className="small muted">Signed in as {session.user.email}</p>
+          <p className="small muted">
+            Signed in as <strong>{profile?.username}</strong>
+            <br />
+            {session.user.email}
+          </p>
           <button onClick={() => signOut()}>Log out</button>
         </div>
       )}
@@ -164,9 +170,11 @@ function Gate() {
   if (recovery) return <NewPasswordScreen />;
   if (!session) return <AuthScreen />;
   return (
-    <StoreProvider key={session.user.id} userId={session.user.id}>
-      <Shell />
-    </StoreProvider>
+    <ProfileGate key={session.user.id} userId={session.user.id}>
+      <StoreProvider userId={session.user.id}>
+        <Shell />
+      </StoreProvider>
+    </ProfileGate>
   );
 }
 

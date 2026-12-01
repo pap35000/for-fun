@@ -16,7 +16,7 @@ Without the Supabase keys the app runs exactly as before, local-only with no log
 One-time setup:
 
 1. Create a free account at supabase.com and a **New project** (any name, pick a region close to your players, save the database password somewhere safe).
-2. In the project: **SQL Editor → New query**, paste the contents of `supabase/schema.sql`, click **Run**.
+2. In the project: **SQL Editor → New query**, paste the contents of `supabase/schema.sql`, click **Run**. Then do the same with `supabase/profiles.sql` (usernames and date of birth). Supabase warns about "destructive operations" because the files re-create their security rules; they never delete tables or data.
 3. Copy the **Project URL** (project home page) and, under **Project Settings → API Keys**, the **Publishable key** (`sb_publishable_...`) with its copy button. Never use a secret key.
 4. In the `grindlog` folder, copy `.env.example` to `.env.local` and paste the two values in. `.env.local` is not committed.
 5. Restart `npm run dev`. You'll see the log in / register screen.
@@ -24,6 +24,7 @@ One-time setup:
 
 How it works:
 
+- Registering asks for a username (3–20 letters, numbers or underscores, unique, checked while typing), email, password twice and date of birth (18+). The `profiles` table stores username and date of birth; the database itself enforces the username rules and the age limit. Accounts made before usernames existed are asked to complete their profile once. Log in is with email and password.
 - Each account has one row in the `user_data` table holding all its data. Row Level Security makes sure an account can only read and write its own row.
 - Changes save automatically about a second after each edit. The top bar shows **Saving… / Saved**, or **Not saved yet** with a Retry button if the connection drops. A copy is also kept in the browser.
 - On the first log in, if the browser has data from before accounts, the app offers to import it.
