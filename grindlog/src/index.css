@@ -206,3 +206,9 @@ button.armed { background: var(--neg); color: #fff; border-color: var(--neg); }
 .sync { font-size: 0.8rem; display: inline-flex; gap: 0.35rem; align-items: center; }
 .account-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 220px; display: flex; flex-direction: column; gap: 0.5rem; box-shadow: 0 6px 18px rgb(0 0 0 / 0.15); }
 .import-banner { margin-bottom: 1rem; }
+.combo { position: relative; }
+.suggestions { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 0.25rem; list-style: none; background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 20px rgb(0 0 0 / 0.18); max-height: 280px; overflow-y: auto; min-width: 260px; }
+.suggestions li { display: flex; flex-direction: column; gap: 0.1rem; padding: 0.45rem 0.6rem; border-radius: 6px; cursor: pointer; }
+.suggestions li.active { background: var(--chip); }
+.sug-name { color: var(--text); font-weight: 600; }
+.sug-meta { color: var(--muted); font-size: 0.78rem; }

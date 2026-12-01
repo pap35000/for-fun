@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { distinct } from '../lib/calc';
 import { useMoney } from '../lib/format';
 import { bountyFromName, parseAmount, resolveBuyIn, speedFromName } from '../lib/parse';
 import type { BuyInResult } from '../lib/parse';
 import { newId, useStore } from '../lib/store';
+import { tournamentSuggestions, type Suggestion } from '../lib/suggest';
 import { BOUNTY_TYPES, FORMATS, SPEEDS, type BountyType, type Entry, type Format, type Speed } from '../types';
 
 const DEFAULT_SITES = ['GGPoker', 'WPT Global', 'CoinPoker', 'PokerStars', 'ACR', '888poker', 'iPoker', 'Winamax'];
@@ -66,7 +67,47 @@ export function EntryForm({ sessionId, entry, onDone }: Props) {
     setF((prev) => ({ ...prev, [k]: v }));
   };
 
+  // Suggestions from this player's own past tournaments (new registrations only).
+  const [sugOpen, setSugOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const suggestions = entry ? [] : tournamentSuggestions(data.entries, f.name, f.site);
+  const showSug = sugOpen && suggestions.length > 0 && !(suggestions.length === 1 && suggestions[0].name === f.name);
+
+  const pick = (sug: Suggestion) => {
+    setF((prev) => ({
+      ...prev,
+      site: sug.site,
+      name: sug.name,
+      format: sug.format,
+      speed: sug.speed,
+      bounty: sug.bounty,
+      buyInRake: sug.buyInRake > 0 ? String(sug.buyInRake) : '',
+    }));
+    // Keep what the suggestion filled in, instead of re-guessing speed and bounty from the name.
+    setAuto(new Set());
+    setSugOpen(false);
+    setActive(-1);
+  };
+
+  const onNameKey = (ev: KeyboardEvent<HTMLInputElement>) => {
+    if (!showSug) return;
+    if (ev.key === 'ArrowDown') {
+      ev.preventDefault();
+      setActive((i) => (i + 1) % suggestions.length);
+    } else if (ev.key === 'ArrowUp') {
+      ev.preventDefault();
+      setActive((i) => (i <= 0 ? suggestions.length - 1 : i - 1));
+    } else if (ev.key === 'Enter' && active >= 0) {
+      ev.preventDefault();
+      pick(suggestions[active]);
+    } else if (ev.key === 'Escape') {
+      setSugOpen(false);
+    }
+  };
+
   const setName = (name: string) => {
+    setSugOpen(true);
+    setActive(-1);
     setF((prev) => {
       const next = { ...prev, name };
       if (auto.has('speed')) next.speed = speedFromName(name) ?? 'Regular';
@@ -160,7 +201,48 @@ export function EntryForm({ sessionId, entry, onDone }: Props) {
         </datalist>
         <label>
           <span>Tournament</span>
-          <input value={f.name} onChange={(e) => setName(e.target.value)} required placeholder="Bounty Hunters $54" />
+          <div className="combo">
+            <input
+              value={f.name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={onNameKey}
+              onFocus={() => setSugOpen(true)}
+              onBlur={() => setSugOpen(false)}
+              required
+              placeholder="Bounty Hunters $54"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={showSug}
+              aria-controls={`sug-${sessionId}`}
+              aria-activedescendant={showSug && active >= 0 ? `sug-${sessionId}-${active}` : undefined}
+              autoComplete="off"
+            />
+            {showSug && (
+              <ul className="suggestions" role="listbox" id={`sug-${sessionId}`}>
+                {suggestions.map((sug, i) => (
+                  <li
+                    key={`${sug.site}|${sug.name}`}
+                    id={`sug-${sessionId}-${i}`}
+                    role="option"
+                    aria-selected={i === active}
+                    className={i === active ? 'active' : ''}
+                    // mousedown, not click, so it fires before the input loses focus
+                    onMouseDown={(ev) => {
+                      ev.preventDefault();
+                      pick(sug);
+                    }}
+                    onMouseEnter={() => setActive(i)}
+                  >
+                    <span className="sug-name">{sug.name}</span>
+                    <span className="sug-meta">
+                      {sug.site} · {sug.speed}
+                      {sug.bounty !== 'None' && ` · ${sug.bounty}`} · played {sug.timesPlayed}×
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
           {f.name.trim() !== '' &&
             ('error' in buyIn ? (
               <small className="hint warn-text">No buy-in found. Add it to the name, e.g. $22.</small>
