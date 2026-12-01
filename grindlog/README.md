@@ -30,6 +30,18 @@ How it works:
 - On the first log in, if the browser has data from before accounts, the app offers to import it.
 - If the same account is open on two PCs at once, the last save wins. Fine for one player per account; to be improved later.
 
+## Put it online with accounts (Netlify)
+
+The claude.ai page can't reach Supabase (its sandbox blocks outside servers), so the accounts version is hosted as a normal website. `netlify.toml` at the repo root holds the build settings.
+
+1. Sign up at netlify.com with GitHub, then **Add new project → Import an existing project → GitHub** and pick this repo.
+2. **Branch to deploy:** `claude/grindlog-accounts`. Netlify reads the rest from `netlify.toml`.
+3. Before deploying, add two **environment variables**: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, with the same values as `.env.local`.
+4. **Deploy.** You get an address like `https://something.netlify.app` (rename it under Site configuration → Change site name).
+5. In Supabase **Authentication → URL Configuration**: set **Site URL** to that address, and add it plus `http://localhost:5173` under **Redirect URLs**, so confirmation and reset emails link back correctly.
+
+Every push to the branch redeploys the site automatically.
+
 ## Run it
 
 ```bash

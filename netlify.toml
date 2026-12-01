@@ -1,0 +1,10 @@
+# Netlify builds and hosts the GrindLog web app from the grindlog/ folder.
+# The Supabase URL and publishable key are set in Netlify's site settings
+# (Site configuration -> Environment variables), not in this file.
+[build]
+  base = "grindlog"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
