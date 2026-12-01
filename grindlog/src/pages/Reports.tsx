@@ -8,6 +8,7 @@ import { computeStats, cumulativeProfit, entryProfit, filterByRange, groupData, 
 import { entriesCsv, download } from '../lib/csv';
 import { addDays, addMonths, dateKey, formatRange, monthLabel, monthRange, weekRange, type Range } from '../lib/dates';
 import { num, tone, useMoney } from '../lib/format';
+import { IN_ARTIFACT } from '../lib/env';
 import { useStore } from '../lib/store';
 import type { Entry } from '../types';
 import { CustomReport } from './CustomReport';
@@ -93,12 +94,14 @@ function PeriodReport({ kind }: { kind: 'weekly' | 'monthly' }) {
             <ResultList title="Worst 5 results" entries={worst} />
           </div>
 
-          <div className="actions">
-            <button onClick={() => download(`grindlog-${kind}-${range.from}.csv`, entriesCsv(cur.entries, cur.sessions))}>
-              Export tournaments (CSV)
-            </button>
-            <button onClick={() => window.print()}>Print / save as PDF</button>
-          </div>
+          {!IN_ARTIFACT && (
+            <div className="actions">
+              <button onClick={() => download(`grindlog-${kind}-${range.from}.csv`, entriesCsv(cur.entries, cur.sessions))}>
+                Export tournaments (CSV)
+              </button>
+              <button onClick={() => window.print()}>Print / save as PDF</button>
+            </div>
+          )}
         </>
       )}
     </>

@@ -3,6 +3,7 @@ import { buyIn, bullets, entryCost, entryProfit, entryWinnings } from '../lib/ca
 import { tone, useMoney } from '../lib/format';
 import { useStore } from '../lib/store';
 import type { Entry } from '../types';
+import { ConfirmButton } from './ConfirmButton';
 import { EntryForm } from './EntryForm';
 
 export function EntryTable({ entries, editable = false }: { entries: Entry[]; editable?: boolean }) {
@@ -65,14 +66,9 @@ export function EntryTable({ entries, editable = false }: { entries: Entry[]; ed
                 <tr className="edit-row">
                   <td colSpan={cols}>
                     <EntryForm sessionId={e.sessionId} entry={e} onDone={() => setEditing(null)} />
-                    <button
-                      className="danger small-btn"
-                      onClick={() => {
-                        if (confirm(`Delete "${e.name}"?`)) deleteEntry(e.id);
-                      }}
-                    >
+                    <ConfirmButton className="danger small-btn" confirmText="Click again to delete" onConfirm={() => deleteEntry(e.id)}>
                       Delete tournament
-                    </button>
+                    </ConfirmButton>
                   </td>
                 </tr>
               )}

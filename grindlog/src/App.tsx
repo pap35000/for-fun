@@ -1,4 +1,5 @@
-import { HashRouter, NavLink, Route, Routes } from 'react-router-dom';
+import { HashRouter, MemoryRouter, NavLink, Route, Routes } from 'react-router-dom';
+import { IN_ARTIFACT } from './lib/env';
 import { StoreProvider, useStore } from './lib/store';
 import { Bankroll } from './pages/Bankroll';
 import { Home } from './pages/Home';
@@ -23,10 +24,13 @@ function Nav() {
   );
 }
 
+// The published page keeps only simple URL hashes, so it routes in memory instead.
+const Router = IN_ARTIFACT ? MemoryRouter : HashRouter;
+
 export default function App() {
   return (
     <StoreProvider>
-      <HashRouter>
+      <Router>
         <Nav />
         <main>
           <Routes>
@@ -38,7 +42,7 @@ export default function App() {
             <Route path="/bankroll" element={<Bankroll />} />
           </Routes>
         </main>
-      </HashRouter>
+      </Router>
     </StoreProvider>
   );
 }

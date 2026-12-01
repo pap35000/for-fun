@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { bankrollAt, recentAbi } from '../lib/bankroll';
 import { distinct } from '../lib/calc';
 import { download } from '../lib/csv';
+import { IN_ARTIFACT } from '../lib/env';
 import { dateKey } from '../lib/dates';
 import { num, useMoney } from '../lib/format';
 import { emptyData, newId, useStore } from '../lib/store';
@@ -24,13 +25,17 @@ export function Bankroll() {
     setRb({ ...rb, amount: '', note: '' });
   };
 
+  const [pending, setPending] = useState<AppData | null>(null);
+  const [importError, setImportError] = useState('');
+
   const importFile = async (file: File) => {
+    setImportError('');
     try {
       const parsed = JSON.parse(await file.text()) as AppData;
       if (!Array.isArray(parsed.sessions) || !Array.isArray(parsed.entries)) throw new Error('bad file');
-      if (confirm('Replace all current data with this backup?')) replaceAll({ ...emptyData(), ...parsed });
+      setPending({ ...emptyData(), ...parsed });
     } catch {
-      alert('That file is not a GrindLog backup.');
+      setImportError('That file is not a GrindLog backup.');
     }
   };
 
@@ -99,12 +104,48 @@ export function Bankroll() {
 
       <div className="card">
         <h3>Backup</h3>
-        <p className="muted small">Your data is saved in this browser only. Download a backup now and then, or to move to another device.</p>
+        <p className="muted small">
+          Your data is saved in this browser only.{' '}
+          {IN_ARTIFACT
+            ? 'Clearing site data or using a private window starts empty. Cloud saving is coming in a later version.'
+            : 'Download a backup now and then, or to move to another device.'}
+        </p>
         <div className="actions">
-          <button onClick={() => download(`grindlog-backup-${today}.json`, JSON.stringify(data, null, 2), 'application/json')}>Download backup</button>
+          {!IN_ARTIFACT && (
+            <button onClick={() => download(`grindlog-backup-${today}.json`, JSON.stringify(data, null, 2), 'application/json')}>Download backup</button>
+          )}
           <button onClick={() => fileRef.current?.click()}>Restore from backup</button>
-          <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json"
+            hidden
+            onChange={(e) => {
+              if (e.target.files?.[0]) importFile(e.target.files[0]);
+              e.target.value = '';
+            }}
+          />
         </div>
+        {importError && <p className="form-errors">{importError}</p>}
+        {pending && (
+          <div className="card warn">
+            <p>
+              Replace all current data with this backup ({pending.sessions.length} sessions, {pending.entries.length} tournaments)?
+            </p>
+            <div className="actions">
+              <button
+                className="primary"
+                onClick={() => {
+                  replaceAll(pending);
+                  setPending(null);
+                }}
+              >
+                Replace my data
+              </button>
+              <button onClick={() => setPending(null)}>Cancel</button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ConfirmButton } from '../components/ConfirmButton';
 import { EntryForm } from '../components/EntryForm';
 import { EntryTable } from '../components/EntryTable';
 import { computeStats, sessionHours } from '../lib/calc';
@@ -145,17 +146,16 @@ export function SessionPage() {
           <textarea rows={3} value={session.notes} onChange={(e) => update({ notes: e.target.value })} placeholder="How did it go? Anything to work on?" />
         </label>
         <div className="actions">
-          <button
+          <ConfirmButton
             className="danger"
-            onClick={() => {
-              if (confirm('Delete this session and all its tournaments?')) {
-                deleteSession(session.id);
-                navigate('/');
-              }
+            confirmText="Click again to delete the session and its tournaments"
+            onConfirm={() => {
+              deleteSession(session.id);
+              navigate('/');
             }}
           >
             Delete session
-          </button>
+          </ConfirmButton>
         </div>
       </div>
     </div>

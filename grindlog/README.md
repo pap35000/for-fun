@@ -2,6 +2,12 @@
 
 Session manager for poker tournament regs. Log every buy-in while you play, get a report when you stop, and see weekly, monthly and custom reports. Spec: [`../ideas/poker-session-manager.md`](../ideas/poker-session-manager.md).
 
+## Online version
+
+A private online copy runs at https://claude.ai/artifact/1HWCmJAUp6Necn3JuWU1Nm (only people it's shared with can open it).
+To update it after a change: `npm run build:artifact`, then republish `dist-artifact/index.html` with its `assets/` files.
+That build has no CSV/backup downloads or printing (the page's sandbox blocks them) and doesn't keep the current screen on reload.
+
 ## Run it
 
 ```bash

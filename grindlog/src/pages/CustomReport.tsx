@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { BreakdownTable } from '../components/BreakdownTable';
 import { ProfitChart } from '../components/ProfitChart';
+import { ConfirmButton } from '../components/ConfirmButton';
 import { StatsGrid } from '../components/StatsGrid';
+import { IN_ARTIFACT } from '../lib/env';
 import { applyFilters, computeStats, cumulativeProfit, distinct, groupData } from '../lib/calc';
 import { download, entriesCsv, groupsCsv } from '../lib/csv';
 import { addDays, dateKey, monthRange, weekRange } from '../lib/dates';
@@ -63,6 +65,7 @@ export function CustomReport() {
   const { data, saveReport, deleteReport } = useStore();
   const [filters, setFilters] = useState<ReportFilters>(defaultFilters);
   const [groupBy, setGroupBy] = useState<GroupBy>('site');
+  const [reportName, setReportName] = useState('');
   const [compareOn, setCompareOn] = useState(false);
   const [compare, setCompare] = useState(() => {
     const r = PRESETS[2].range();
@@ -94,7 +97,7 @@ export function CustomReport() {
                 <button type="button" className="chip" onClick={() => { setFilters(r.filters); setGroupBy(r.groupBy); }}>
                   {r.name}
                 </button>
-                <button type="button" className="chip-x" aria-label={`Delete ${r.name}`} onClick={() => confirm(`Delete saved report "${r.name}"?`) && deleteReport(r.id)}>×</button>
+                <ConfirmButton className="chip-x" ariaLabel={`Delete ${r.name}`} confirmText="Delete?" onConfirm={() => deleteReport(r.id)}>×</ConfirmButton>
               </span>
             ))}
           </div>
@@ -137,22 +140,35 @@ export function CustomReport() {
         )}
 
         <div className="actions">
+          <input
+            id="report-name"
+            className="report-name"
+            aria-label="Report name"
+            placeholder="Report name, e.g. Sunday PKOs"
+            value={reportName}
+            onChange={(e) => setReportName(e.target.value)}
+          />
           <button
             className="primary"
+            disabled={!reportName.trim()}
             onClick={() => {
-              const name = prompt('Name this report', 'My report');
-              if (name) saveReport({ id: newId(), name, filters, groupBy });
+              saveReport({ id: newId(), name: reportName.trim(), filters, groupBy });
+              setReportName('');
             }}
           >
             Save report
           </button>
           <button onClick={() => setFilters(defaultFilters())}>Reset</button>
-          <button disabled={!result.entries.length} onClick={() => download(`grindlog-report-${filters.from}-${filters.to}.csv`, groupsCsv(groups))}>
-            Export summary (CSV)
-          </button>
-          <button disabled={!result.entries.length} onClick={() => download(`grindlog-tournaments-${filters.from}-${filters.to}.csv`, entriesCsv(result.entries, result.sessions))}>
-            Export tournaments (CSV)
-          </button>
+          {!IN_ARTIFACT && (
+            <>
+              <button disabled={!result.entries.length} onClick={() => download(`grindlog-report-${filters.from}-${filters.to}.csv`, groupsCsv(groups))}>
+                Export summary (CSV)
+              </button>
+              <button disabled={!result.entries.length} onClick={() => download(`grindlog-tournaments-${filters.from}-${filters.to}.csv`, entriesCsv(result.entries, result.sessions))}>
+                Export tournaments (CSV)
+              </button>
+            </>
+          )}
         </div>
       </div>
 
