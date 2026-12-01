@@ -27,8 +27,12 @@ export function sessionHours(s: Session, now: number = Date.now()): number {
 
 export const sessionDay = (s: Session) => dateKey(s.startedAt);
 
-/** Winnings entered as one total for the session instead of per tournament. */
-export const sessionLump = (s: Session) => Math.max(0, s.lumpSumWon ?? 0);
+/** Cashes added in the session's Cashes box (not tied to a tournament). */
+export const sessionCashes = (s: Session) => (s.cashes ?? []).filter((c) => c > 0);
+
+/** Session winnings not tied to a tournament: the Cashes box total (plus any older single total). */
+export const sessionLump = (s: Session) =>
+  sessionCashes(s).reduce((a, b) => a + b, 0) + Math.max(0, s.lumpSumWon ?? 0);
 
 // ---------- aggregate ----------
 

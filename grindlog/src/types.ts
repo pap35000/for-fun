@@ -46,9 +46,11 @@ export interface Session {
   mentalAfter: number | null;
   tilt: boolean;
   /**
-   * Total won in this session that isn't entered per tournament (the "one total" option).
-   * Counts in profit, ROI and hourly, but not in ITM, best results or per-site/format breakdowns.
+   * Cashes added one by one in the session's Cashes box (5, then 10, then 8...): one number per cashed tournament.
+   * Count in profit, ROI and hourly, but not in ITM, best results or per-site/format breakdowns.
    */
+  cashes?: number[];
+  /** Older single "session total" (kept so earlier data still counts). */
   lumpSumWon?: number;
 }
 

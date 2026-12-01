@@ -7,8 +7,8 @@ export function LumpNote({ stats }: { stats: Stats }) {
   if (!stats.lumpSum) return null;
   return (
     <p className="muted small lump-note">
-      {money(stats.lumpSum)} was entered as session totals. It's included in profit, ROI and hourly, but not in ITM, best results or the
-      breakdowns by site, format, speed and buy-in level.
+      {money(stats.lumpSum)} was added in the sessions' Cashes boxes. It's included in profit, ROI and hourly, but not in ITM, best results or
+      the breakdowns by site, format, speed and buy-in level, because it isn't tied to a specific tournament.
     </p>
   );
 }

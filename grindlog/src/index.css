@@ -220,3 +220,9 @@ button.armed { background: var(--neg); color: #fff; border-color: var(--neg); }
 .lump { margin-top: 0.75rem; }
 .lump summary { cursor: pointer; color: var(--accent); }
 .lump-note { margin: 0; }
+.cashes-head { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: flex-start; }
+.cashes-total { display: flex; flex-direction: column; align-items: flex-end; }
+.cashes-total strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.cash-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.cash-chip { display: inline-flex; align-items: center; gap: 0.1rem; background: var(--chip); border-radius: 999px; padding: 0.15rem 0.2rem 0.15rem 0.7rem; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+.cashes .cash-form label.grow { flex: 0 1 240px; }

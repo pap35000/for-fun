@@ -1,143 +1,71 @@
 import { useState, type FormEvent } from 'react';
-import { entryWinnings } from '../lib/calc';
+import { sessionCashes, sessionLump } from '../lib/calc';
 import { useMoney } from '../lib/format';
 import { parseAmount } from '../lib/parse';
 import { useStore } from '../lib/store';
-import type { Entry, Session } from '../types';
+import type { Session } from '../types';
 
 /**
- * Enter results quickly: list only the tournaments you cashed (everything else counts as a bust),
- * or type one total for the whole session.
+ * One box for the session's cashes: type an amount, press Enter, and it adds to the session total.
+ * 5, then 10 -> 15, then 8 -> 23. Each amount stays listed so a typo can be removed.
  */
-export function CashesCard({ session, entries }: { session: Session; entries: Entry[] }) {
-  const { saveEntry, saveSession } = useStore();
+export function CashesCard({ session }: { session: Session }) {
+  const { saveSession } = useStore();
   const money = useMoney();
-  const [entryId, setEntryId] = useState('');
-  const [cash, setCash] = useState('');
-  const [bounties, setBounties] = useState('');
-  const [finish, setFinish] = useState('');
+  const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
-  const [lumpText, setLumpText] = useState(session.lumpSumWon ? String(session.lumpSumWon) : '');
-
-  const cashed = entries.filter((e) => entryWinnings(e) > 0);
-  // Tournaments without a result first, as they're the likely next cash.
-  const options = [...entries].sort((a, b) => Number(entryWinnings(a) > 0) - Number(entryWinnings(b) > 0));
+  const cashes = session.cashes ?? [];
+  const total = sessionLump(session);
 
   const add = (ev: FormEvent) => {
     ev.preventDefault();
-    const e = entries.find((x) => x.id === entryId);
-    if (!e) return setError('Choose the tournament you cashed.');
-    const c = cash.trim() === '' ? 0 : parseAmount(cash);
-    const b = bounties.trim() === '' ? 0 : parseAmount(bounties);
-    const f = finish.trim() === '' ? null : parseAmount(finish);
-    if (c == null || c < 0) return setError('Cash must be a number, e.g. 210.');
-    if (b == null || b < 0) return setError('Bounties must be a number, e.g. 45.');
-    if (f !== null && (f < 1 || !Number.isInteger(f))) return setError('Finish must be a position, e.g. 12.');
-    if (c === 0 && b === 0) return setError('Enter the cash and/or the bounties won.');
-    saveEntry({ ...e, cashWon: c, bountiesWon: b, finish: f ?? e.finish });
-    setEntryId('');
-    setCash('');
-    setBounties('');
-    setFinish('');
-    setError('');
-  };
-
-  const saveLump = () => {
-    const v = lumpText.trim() === '' ? 0 : parseAmount(lumpText);
-    if (v == null || v < 0) {
-      setError('The session total must be a number, e.g. 640.');
+    const v = parseAmount(amount);
+    if (v == null || v <= 0) {
+      setError('Type the amount you cashed, e.g. 15.');
       return;
     }
     setError('');
-    saveSession({ ...session, lumpSumWon: v || undefined });
+    saveSession({ ...session, cashes: [...cashes, v] });
+    setAmount('');
   };
 
-  if (!entries.length) return null;
+  const remove = (index: number) => saveSession({ ...session, cashes: cashes.filter((_, i) => i !== index) });
 
   return (
-    <div className="card">
-      <h3>Cashes</h3>
-      <p className="muted small">Add only the tournaments you cashed. Everything you don't add counts as a bust.</p>
+    <div className="card cashes">
+      <div className="cashes-head">
+        <div>
+          <h3>Cashes</h3>
+          <p className="muted small">Cashed a tournament? Type the amount and press Enter. It adds to the session total.</p>
+        </div>
+        <div className="cashes-total">
+          <span className="stat-label">Total cashes</span>
+          <strong className={total > 0 ? 'pos' : ''}>{money(total)}</strong>
+          <span className="muted small">{sessionCashes(session).length} cashed</span>
+        </div>
+      </div>
 
       <form className="cash-form" onSubmit={add}>
         <label className="grow">
-          <span>Tournament cashed</span>
-          <select id="cash-entry" value={entryId} onChange={(e) => setEntryId(e.target.value)}>
-            <option value="">Choose…</option>
-            {options.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.name} ({e.site}){entryWinnings(e) > 0 ? ` · ${money(entryWinnings(e))} entered` : ''}
-              </option>
-            ))}
-          </select>
+          <span>Amount cashed</span>
+          <input id="cash-amount" inputMode="decimal" placeholder="e.g. 15" value={amount} onChange={(e) => setAmount(e.target.value)} autoComplete="off" />
         </label>
-        <label>
-          <span>Cash won</span>
-          <input id="cash-amount" inputMode="decimal" placeholder="e.g. 210" value={cash} onChange={(e) => setCash(e.target.value)} />
-        </label>
-        <label>
-          <span>Bounties (optional)</span>
-          <input id="cash-bounties" inputMode="decimal" placeholder="0" value={bounties} onChange={(e) => setBounties(e.target.value)} />
-        </label>
-        <label>
-          <span>Finish (optional)</span>
-          <input id="cash-finish" inputMode="numeric" placeholder="e.g. 12" value={finish} onChange={(e) => setFinish(e.target.value)} />
-        </label>
-        <button type="submit" className="primary">Add cash</button>
+        <button type="submit" className="primary">Add</button>
       </form>
-
-      {cashed.length > 0 && (
-        <ul className="cash-list">
-          {cashed.map((e) => (
-            <li key={e.id}>
-              <span>
-                <strong>{e.name}</strong> <span className="muted small">({e.site}{e.finish ? `, finished ${e.finish}` : ''})</span>
-              </span>
-              <span className="nowrap">
-                <strong className="pos">{money(entryWinnings(e))}</strong>
-                {e.bountiesWon > 0 && <span className="muted small"> incl. {money(e.bountiesWon)} bounties</span>}
-                <button
-                  type="button"
-                  className="small-btn"
-                  aria-label={`Remove cash for ${e.name}`}
-                  onClick={() => saveEntry({ ...e, cashWon: 0, bountiesWon: 0, ticketValue: 0 })}
-                >
-                  Remove
-                </button>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <details className="lump" open={!!session.lumpSumWon}>
-        <summary>Or enter one total for the whole session</summary>
-        <div className="cash-form">
-          <label className="grow">
-            <span>Total won this session (not entered per tournament)</span>
-            <input
-              id="cash-lump"
-              inputMode="decimal"
-              placeholder="e.g. 640"
-              value={lumpText}
-              onChange={(e) => setLumpText(e.target.value)}
-              onBlur={saveLump}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  saveLump();
-                }
-              }}
-            />
-          </label>
-        </div>
-        <p className="muted small">
-          Counts in profit, ROI and hourly. ITM%, best results and the breakdowns by site, format, speed and buy-in level can't include it, because
-          the app doesn't know which tournaments it came from. Don't enter the same cash both here and in the list above.
-        </p>
-      </details>
-
       {error && <p className="form-errors" role="alert">{error}</p>}
+
+      {cashes.length > 0 && (
+        <div className="cash-chips" aria-label="Cashes added">
+          {cashes.map((c, i) => (
+            <span className="cash-chip" key={i}>
+              {money(c)}
+              <button type="button" className="chip-x" aria-label={`Remove ${money(c)}`} onClick={() => remove(i)}>
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

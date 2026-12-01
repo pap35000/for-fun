@@ -95,7 +95,7 @@ export function SessionPage() {
         <EntryTable entries={entries} editable />
       </div>
 
-      <CashesCard session={session} entries={entries} />
+      <CashesCard session={session} />
 
       <div className="card">
         <h3>Session details</h3>
