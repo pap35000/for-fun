@@ -1,5 +1,5 @@
 import { HashRouter, MemoryRouter, NavLink, Route, Routes } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AuthProvider, useAuth } from './lib/auth';
 import { IN_ARTIFACT } from './lib/env';
 import { StoreProvider, useStore, type SyncStatus } from './lib/store';
@@ -47,10 +47,29 @@ function AccountMenu() {
   const { sync, syncError, retrySync } = useStore();
   const profile = useProfile();
   const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Close the menu on a click anywhere outside it, or on Esc.
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
   if (!session) return null;
   const failed = sync === 'load-error' || sync === 'save-error';
   return (
-    <div className="account">
+    <div className="account" ref={menuRef}>
       <span className={`sync ${failed ? 'neg' : 'muted'}`} role="status" title={failed ? syncError : undefined}>
         {SYNC_LABEL[sync]}
         {failed && (
