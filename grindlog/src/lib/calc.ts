@@ -1,0 +1,292 @@
+import type { Entry, GroupBy, ReportFilters, Session } from '../types';
+import { dateKey, fromKey, inRange, monthLabel, startOfMonth, startOfWeek, type Range } from './dates';
+
+// ---------- per entry ----------
+
+export const buyIn = (e: Entry) => e.buyInPrize + e.buyInRake;
+/** Number of bullets fired (first entry + re-entries). */
+export const bullets = (e: Entry) => 1 + Math.max(0, e.reEntries);
+export const entryCost = (e: Entry) => buyIn(e) * bullets(e) + e.addOnCost;
+export const entryWinnings = (e: Entry) => e.cashWon + e.bountiesWon + e.ticketValue;
+export const entryProfit = (e: Entry) => entryWinnings(e) - entryCost(e);
+export const entryRake = (e: Entry) => e.buyInRake * bullets(e);
+/** In the money = cashed or won a ticket (bounties alone don't count). */
+export const isItm = (e: Entry) => e.cashWon > 0 || e.ticketValue > 0;
+/** Final table = top 9, when the field was bigger than one table. */
+export const isFinalTable = (e: Entry) =>
+  e.finish != null && e.finish <= 9 && (e.fieldSize == null || e.fieldSize > 9);
+export const isWin = (e: Entry) => e.finish === 1;
+
+// ---------- per session ----------
+
+export function sessionHours(s: Session, now: number = Date.now()): number {
+  const end = s.endedAt ? new Date(s.endedAt).getTime() : now;
+  const ms = end - new Date(s.startedAt).getTime();
+  return Math.max(0, ms / 3_600_000 - s.breakMinutes / 60);
+}
+
+export const sessionDay = (s: Session) => dateKey(s.startedAt);
+
+// ---------- aggregate ----------
+
+export interface Stats {
+  sessions: number;
+  tournaments: number;
+  bullets: number;
+  reEntryRate: number;
+  totalCost: number;
+  cash: number;
+  bounties: number;
+  tickets: number;
+  winnings: number;
+  profit: number;
+  roi: number | null;
+  abi: number | null;
+  itm: number;
+  itmPct: number | null;
+  finalTables: number;
+  wins: number;
+  rake: number;
+  rakePct: number | null;
+  biggestScore: number;
+  profitWithoutBiggest: number;
+  bountyShare: number | null;
+  hours: number;
+  hourly: number | null;
+  tournamentsPerHour: number | null;
+}
+
+/** Minimum playing time before hourly stats are shown. */
+export const MIN_HOURS = 0.25;
+
+const ratio = (a: number, b: number) => (b > 0 ? a / b : null);
+
+export function computeStats(entries: Entry[], sessions: Session[], now: number = Date.now()): Stats {
+  let bulletCount = 0;
+  let totalCost = 0;
+  let cash = 0;
+  let bounties = 0;
+  let tickets = 0;
+  let itm = 0;
+  let finalTables = 0;
+  let wins = 0;
+  let rake = 0;
+  let biggest: Entry | null = null;
+
+  for (const e of entries) {
+    bulletCount += bullets(e);
+    totalCost += entryCost(e);
+    cash += e.cashWon;
+    bounties += e.bountiesWon;
+    tickets += e.ticketValue;
+    rake += entryRake(e);
+    if (isItm(e)) itm++;
+    if (isFinalTable(e)) finalTables++;
+    if (isWin(e)) wins++;
+    if (entryWinnings(e) > 0 && (!biggest || entryWinnings(e) > entryWinnings(biggest))) biggest = e;
+  }
+
+  const winnings = cash + bounties + tickets;
+  const profit = winnings - totalCost;
+  const hours = sessions.reduce((sum, s) => sum + sessionHours(s, now), 0);
+  const tournaments = entries.length;
+
+  return {
+    sessions: sessions.length,
+    tournaments,
+    bullets: bulletCount,
+    reEntryRate: tournaments ? (bulletCount - tournaments) / tournaments : 0,
+    totalCost,
+    cash,
+    bounties,
+    tickets,
+    winnings,
+    profit,
+    roi: ratio(profit, totalCost),
+    // ABI = average buy-in per bullet: every re-entry counts as another buy-in.
+    abi: ratio(totalCost, bulletCount),
+    itm,
+    itmPct: ratio(itm, tournaments),
+    finalTables,
+    wins,
+    rake,
+    rakePct: ratio(rake, totalCost),
+    biggestScore: biggest ? entryWinnings(biggest) : 0,
+    profitWithoutBiggest: biggest ? profit - entryProfit(biggest) : profit,
+    bountyShare: ratio(bounties, winnings),
+    hours,
+    // Per-hour numbers are meaningless for very short sessions, so need at least 15 minutes.
+    hourly: hours >= MIN_HOURS ? ratio(profit, hours) : null,
+    tournamentsPerHour: hours >= MIN_HOURS ? ratio(tournaments, hours) : null,
+  };
+}
+
+// ---------- filtering ----------
+
+export interface Dataset {
+  sessions: Session[];
+  entries: Entry[];
+}
+
+/** Entries are dated by the day their session started. */
+export function filterByRange(data: Dataset, range: Range): Dataset {
+  const sessions = data.sessions.filter((s) => inRange(sessionDay(s), range));
+  const ids = new Set(sessions.map((s) => s.id));
+  return { sessions, entries: data.entries.filter((e) => ids.has(e.sessionId)) };
+}
+
+export function applyFilters(data: Dataset, f: ReportFilters): Dataset {
+  let { sessions } = filterByRange(data, f);
+  if (f.tags.length) sessions = sessions.filter((s) => f.tags.some((t) => s.tags.includes(t)));
+  const ids = new Set(sessions.map((s) => s.id));
+  const entries = data.entries.filter(
+    (e) =>
+      ids.has(e.sessionId) &&
+      (!f.sites.length || f.sites.includes(e.site)) &&
+      (!f.formats.length || f.formats.includes(e.format)) &&
+      (!f.speeds.length || f.speeds.includes(e.speed)) &&
+      (!f.bounties.length || f.bounties.includes(e.bounty)) &&
+      (f.minBuyIn == null || buyIn(e) >= f.minBuyIn) &&
+      (f.maxBuyIn == null || buyIn(e) <= f.maxBuyIn),
+  );
+  // If entry-level filters are active, only count sessions that still have entries (for hours).
+  const entryFiltered =
+    f.sites.length || f.formats.length || f.speeds.length || f.bounties.length || f.minBuyIn != null || f.maxBuyIn != null;
+  if (entryFiltered) {
+    const used = new Set(entries.map((e) => e.sessionId));
+    sessions = sessions.filter((s) => used.has(s.id));
+  }
+  return { sessions, entries };
+}
+
+// ---------- grouping ----------
+
+export const TIERS = [
+  { max: 11, label: 'Micro (≤11)' },
+  { max: 55, label: 'Low (11–55)' },
+  { max: 215, label: 'Mid (55–215)' },
+  { max: Infinity, label: 'High (215+)' },
+];
+
+export function tierOf(e: Entry): string {
+  const b = buyIn(e);
+  return TIERS.find((t) => b <= t.max)!.label;
+}
+
+export interface Group {
+  key: string;
+  label: string;
+  stats: Stats;
+}
+
+export function groupData(data: Dataset, by: GroupBy, now: number = Date.now()): Group[] {
+  const sessionById = new Map(data.sessions.map((s) => [s.id, s]));
+  const timeKey = (s: Session): [string, string] => {
+    const day = sessionDay(s);
+    if (by === 'day') return [day, fromKey(day).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })];
+    if (by === 'week') {
+      const w = startOfWeek(day);
+      return [w, 'Week of ' + fromKey(w).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })];
+    }
+    const m = startOfMonth(day);
+    return [m, monthLabel(m)];
+  };
+  const entryKey = (e: Entry): [string, string] => {
+    switch (by) {
+      case 'site':
+        return [e.site, e.site];
+      case 'format':
+        return [e.format, e.format];
+      case 'speed':
+        return [e.speed, e.speed];
+      case 'tier': {
+        const label = tierOf(e);
+        return [String(TIERS.findIndex((t) => t.label === label)), label];
+      }
+      case 'name':
+        return [`${e.site} · ${e.name}`, `${e.name} (${e.site})`];
+      default:
+        return timeKey(sessionById.get(e.sessionId)!);
+    }
+  };
+
+  const buckets = new Map<string, { label: string; entries: Entry[]; sessions: Set<Session> }>();
+  const bucket = (key: string, label: string) => {
+    if (!buckets.has(key)) buckets.set(key, { label, entries: [], sessions: new Set() });
+    return buckets.get(key)!;
+  };
+
+  const isTime = by === 'day' || by === 'week' || by === 'month';
+  if (isTime) {
+    for (const s of data.sessions) {
+      const [k, l] = timeKey(s);
+      bucket(k, l).sessions.add(s);
+    }
+  }
+  for (const e of data.entries) {
+    const s = sessionById.get(e.sessionId);
+    if (!s) continue;
+    const [k, l] = entryKey(e);
+    const b = bucket(k, l);
+    b.entries.push(e);
+    b.sessions.add(s);
+  }
+
+  const groups = [...buckets.entries()].map(([key, b]) => ({
+    key,
+    label: b.label,
+    // For non-time groupings, hours of a session are shared by several groups, so hourly is only indicative.
+    stats: computeStats(b.entries, [...b.sessions], now),
+  }));
+  if (isTime || by === 'tier') groups.sort((a, b) => a.key.localeCompare(b.key));
+  else groups.sort((a, b) => b.stats.totalCost - a.stats.totalCost);
+  return groups;
+}
+
+// ---------- series ----------
+
+export interface Point {
+  label: string;
+  value: number;
+}
+
+/** Entries in play order: by session start, then by when they were registered. */
+export function orderedEntries(data: Dataset): Entry[] {
+  const start = new Map(data.sessions.map((s) => [s.id, s.startedAt]));
+  return [...data.entries].sort(
+    (a, b) =>
+      (start.get(a.sessionId) ?? '').localeCompare(start.get(b.sessionId) ?? '') ||
+      a.createdAt.localeCompare(b.createdAt),
+  );
+}
+
+export function cumulativeProfit(data: Dataset): Point[] {
+  let total = 0;
+  return orderedEntries(data).map((e) => {
+    total += entryProfit(e);
+    return { label: `${e.name} (${e.site})`, value: total };
+  });
+}
+
+/** Largest peak-to-trough drop of the running profit. */
+export function maxDownswing(points: Point[]): number {
+  let peak = 0;
+  let worst = 0;
+  for (const p of points) {
+    peak = Math.max(peak, p.value);
+    worst = Math.max(worst, peak - p.value);
+  }
+  return worst;
+}
+
+export function topResults(entries: Entry[], n: number) {
+  const sorted = [...entries].sort((a, b) => entryProfit(b) - entryProfit(a));
+  return {
+    best: sorted.filter((e) => entryProfit(e) > 0).slice(0, n),
+    worst: sorted.filter((e) => entryProfit(e) < 0).reverse().slice(0, n),
+  };
+}
+
+export function distinct<T>(values: T[]): T[] {
+  return [...new Set(values)].sort();
+}
