@@ -45,6 +45,11 @@ export interface Session {
   /** 1-5 */
   mentalAfter: number | null;
   tilt: boolean;
+  /**
+   * Total won in this session that isn't entered per tournament (the "one total" option).
+   * Counts in profit, ROI and hourly, but not in ITM, best results or per-site/format breakdowns.
+   */
+  lumpSumWon?: number;
 }
 
 export interface Rakeback {

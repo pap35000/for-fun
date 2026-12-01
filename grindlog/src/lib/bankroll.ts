@@ -5,7 +5,7 @@ import { addDays, dateKey } from './dates';
 /** Bankroll at the end of `day`: starting bankroll + tournament profit + rakeback up to that day. */
 export function bankrollAt(data: AppData, day: string): number {
   const played = filterByRange(data, { from: '0000-01-01', to: day });
-  const profit = computeStats(played.entries, []).profit;
+  const profit = computeStats(played.entries, played.sessions).profit;
   const rb = data.rakeback.filter((r) => r.date <= day).reduce((s, r) => s + r.amount, 0);
   return data.settings.startingBankroll + profit + rb;
 }

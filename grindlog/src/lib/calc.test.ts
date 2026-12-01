@@ -210,3 +210,35 @@ describe('hourly guard', () => {
     expect(computeStats([entry('short')], [short]).hourly).toBeNull();
   });
 });
+
+describe('session total cashes (one total instead of per tournament)', () => {
+  const sa = session('la', new Date(2026, 10, 2, 18).toISOString(), 4, { lumpSumWon: 300 });
+  const sb = session('lb', new Date(2026, 10, 3, 18).toISOString(), 2);
+  const data = {
+    sessions: [sa, sb],
+    entries: [
+      entry('la', { site: 'GGPoker' }), // -54
+      entry('la', { site: 'WPT Global' }), // -54
+      entry('lb', { site: 'GGPoker', cashWon: 100 }), // +46
+    ],
+  };
+
+  it('counts in profit and ROI but not in ITM', () => {
+    const st = computeStats(data.entries, data.sessions);
+    expect(st.lumpSum).toBe(300);
+    expect(st.profit).toBe(300 + 100 - 54 * 3);
+    expect(st.itm).toBe(1);
+  });
+
+  it('is in time groupings but not in per-site breakdowns', () => {
+    const days = groupData(data, 'day');
+    expect(days[0].stats.profit).toBe(300 - 108);
+    const sites = groupData(data, 'site');
+    const total = sites.reduce((sum, g) => sum + g.stats.profit, 0);
+    expect(total).toBe(100 - 54 * 3); // no double counting of the 300
+  });
+
+  it('appears in the profit chart after the session', () => {
+    expect(cumulativeProfit(data).map((p) => p.value)).toEqual([-54, -108, 192, 238]);
+  });
+});

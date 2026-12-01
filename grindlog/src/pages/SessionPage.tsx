@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ConfirmButton } from '../components/ConfirmButton';
+import { CashesCard } from '../components/CashesCard';
 import { EntryForm } from '../components/EntryForm';
 import { EntryTable } from '../components/EntryTable';
 import { computeStats, sessionHours } from '../lib/calc';
@@ -93,6 +94,8 @@ export function SessionPage() {
         <p className="muted small">Use "+1 bullet" for re-entries and "Edit / result" when a tournament finishes.</p>
         <EntryTable entries={entries} editable />
       </div>
+
+      <CashesCard session={session} entries={entries} />
 
       <div className="card">
         <h3>Session details</h3>

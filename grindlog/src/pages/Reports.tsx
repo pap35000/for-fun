@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { BreakdownTable } from '../components/BreakdownTable';
 import { ProfitChart } from '../components/ProfitChart';
+import { LumpNote } from '../components/LumpNote';
 import { StatsGrid } from '../components/StatsGrid';
 import { bankrollAt, rakebackIn } from '../lib/bankroll';
 import { computeStats, cumulativeProfit, entryProfit, filterByRange, groupData, maxDownswing, topResults } from '../lib/calc';
@@ -63,12 +64,13 @@ function PeriodReport({ kind }: { kind: 'weekly' | 'monthly' }) {
         <button onClick={() => setAnchor(shift(anchor, 1))} disabled={isCurrent}>Next →</button>
       </div>
 
-      {!cur.entries.length ? (
+      {!cur.entries.length && !cur.sessions.length ? (
         <p className="muted">No tournaments in this {kind === 'weekly' ? 'week' : 'month'}.</p>
       ) : (
         <>
           <p className="muted small">Changes are compared with the previous {kind === 'weekly' ? 'week' : 'month'}.</p>
           <StatsGrid stats={stats} compare={prevStats} extended />
+          <LumpNote stats={stats} />
 
           <div className="card bankroll-strip">
             <div><div className="stat-label">Profit</div><div className={`stat-value ${tone(stats.profit)}`}>{money(stats.profit)}</div></div>

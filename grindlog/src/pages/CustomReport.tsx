@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BreakdownTable } from '../components/BreakdownTable';
 import { ProfitChart } from '../components/ProfitChart';
 import { ConfirmButton } from '../components/ConfirmButton';
+import { LumpNote } from '../components/LumpNote';
 import { StatsGrid } from '../components/StatsGrid';
 import { IN_ARTIFACT } from '../lib/env';
 import { applyFilters, computeStats, cumulativeProfit, distinct, groupData } from '../lib/calc';
@@ -178,6 +179,7 @@ export function CustomReport() {
         <>
           {compareOn && <p className="muted small">Changes are compared with {compare.from} – {compare.to}.</p>}
           <StatsGrid stats={stats} compare={compareStats} extended />
+          <LumpNote stats={stats} />
           <ProfitChart points={cumulativeProfit(result)} />
           <BreakdownTable title={`By ${GROUP_LABELS[groupBy].toLowerCase()}`} groups={groups} showHours={['day', 'week', 'month'].includes(groupBy)} />
         </>

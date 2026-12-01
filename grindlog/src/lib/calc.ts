@@ -27,6 +27,9 @@ export function sessionHours(s: Session, now: number = Date.now()): number {
 
 export const sessionDay = (s: Session) => dateKey(s.startedAt);
 
+/** Winnings entered as one total for the session instead of per tournament. */
+export const sessionLump = (s: Session) => Math.max(0, s.lumpSumWon ?? 0);
+
 // ---------- aggregate ----------
 
 export interface Stats {
@@ -38,6 +41,8 @@ export interface Stats {
   cash: number;
   bounties: number;
   tickets: number;
+  /** Winnings entered as one session total (not per tournament). */
+  lumpSum: number;
   winnings: number;
   profit: number;
   roi: number | null;
@@ -61,7 +66,11 @@ export const MIN_HOURS = 0.25;
 
 const ratio = (a: number, b: number) => (b > 0 ? a / b : null);
 
-export function computeStats(entries: Entry[], sessions: Session[], now: number = Date.now()): Stats {
+/**
+ * `includeLump`: add the sessions' one-total winnings. Off for breakdowns by site, format, speed,
+ * buy-in level or tournament, where a session total can't be split and would be counted twice.
+ */
+export function computeStats(entries: Entry[], sessions: Session[], now: number = Date.now(), includeLump = true): Stats {
   let bulletCount = 0;
   let totalCost = 0;
   let cash = 0;
@@ -86,7 +95,8 @@ export function computeStats(entries: Entry[], sessions: Session[], now: number 
     if (entryWinnings(e) > 0 && (!biggest || entryWinnings(e) > entryWinnings(biggest))) biggest = e;
   }
 
-  const winnings = cash + bounties + tickets;
+  const lumpSum = includeLump ? sessions.reduce((sum, s) => sum + sessionLump(s), 0) : 0;
+  const winnings = cash + bounties + tickets + lumpSum;
   const profit = winnings - totalCost;
   const hours = sessions.reduce((sum, s) => sum + sessionHours(s, now), 0);
   const tournaments = entries.length;
@@ -100,6 +110,7 @@ export function computeStats(entries: Entry[], sessions: Session[], now: number 
     cash,
     bounties,
     tickets,
+    lumpSum,
     winnings,
     profit,
     roi: ratio(profit, totalCost),
@@ -236,7 +247,7 @@ export function groupData(data: Dataset, by: GroupBy, now: number = Date.now()):
     key,
     label: b.label,
     // For non-time groupings, hours of a session are shared by several groups, so hourly is only indicative.
-    stats: computeStats(b.entries, [...b.sessions], now),
+    stats: computeStats(b.entries, [...b.sessions], now, isTime),
   }));
   if (isTime || by === 'tier') groups.sort((a, b) => a.key.localeCompare(b.key));
   else groups.sort((a, b) => b.stats.totalCost - a.stats.totalCost);
@@ -262,10 +273,21 @@ export function orderedEntries(data: Dataset): Entry[] {
 
 export function cumulativeProfit(data: Dataset): Point[] {
   let total = 0;
-  return orderedEntries(data).map((e) => {
-    total += entryProfit(e);
-    return { label: `${e.name} (${e.site})`, value: total };
-  });
+  const points: Point[] = [];
+  const bySession = new Map<string, Entry[]>();
+  for (const e of data.entries) bySession.set(e.sessionId, [...(bySession.get(e.sessionId) ?? []), e]);
+  // Sessions in order; inside each, tournaments in the order registered, then the session's one-total win.
+  for (const s of [...data.sessions].sort((a, b) => a.startedAt.localeCompare(b.startedAt))) {
+    for (const e of (bySession.get(s.id) ?? []).sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
+      total += entryProfit(e);
+      points.push({ label: `${e.name} (${e.site})`, value: total });
+    }
+    if (sessionLump(s) > 0) {
+      total += sessionLump(s);
+      points.push({ label: 'Session total cashes', value: total });
+    }
+  }
+  return points;
 }
 
 /** Largest peak-to-trough drop of the running profit. */

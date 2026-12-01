@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { EntryTable } from '../components/EntryTable';
+import { LumpNote } from '../components/LumpNote';
 import { StatsGrid } from '../components/StatsGrid';
 import { buyIn, computeStats, distinct, filterByRange, sessionDay, sessionHours } from '../lib/calc';
 import { addDays, formatHours, monthRange, weekRange } from '../lib/dates';
@@ -86,6 +87,7 @@ export function SessionReport() {
       )}
 
       <StatsGrid stats={stats} extended />
+      <LumpNote stats={stats} />
 
       {insights.length > 0 && (
         <div className="card">
