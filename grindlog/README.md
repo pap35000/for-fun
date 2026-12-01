@@ -17,7 +17,7 @@ One-time setup:
 
 1. Create a free account at supabase.com and a **New project** (any name, pick a region close to your players, save the database password somewhere safe).
 2. In the project: **SQL Editor → New query**, paste the contents of `supabase/schema.sql`, click **Run**.
-3. **Project Settings → API**: copy the **Project URL** and the **anon public** key.
+3. Copy the **Project URL** (project home page) and, under **Project Settings → API Keys**, the **Publishable key** (`sb_publishable_...`) with its copy button. Never use a secret key.
 4. In the `grindlog` folder, copy `.env.example` to `.env.local` and paste the two values in. `.env.local` is not committed.
 5. Restart `npm run dev`. You'll see the log in / register screen.
 6. Optional, under **Authentication → URL Configuration**: set **Site URL** to the address the app runs on (e.g. `http://localhost:5173`) so the confirmation and password-reset emails link back to it. Under **Authentication → Providers → Email** you can switch "Confirm email" off while testing.

@@ -12,7 +12,7 @@ function explain(message: string): string {
   if (/email not confirmed/i.test(message)) return 'Please confirm your email first: open the link we sent you.';
   if (/already registered/i.test(message)) return 'There is already an account with this email. Log in instead.';
   if (/invalid api key|no api key/i.test(message))
-    return 'The app is not connected to Supabase correctly: check VITE_SUPABASE_ANON_KEY in .env.local (use the "anon public" key), then restart npm run dev.';
+    return 'The app is not connected to Supabase correctly: check VITE_SUPABASE_ANON_KEY in .env.local (the full Publishable key, copied with its copy button), then restart npm run dev.';
   if (/failed to fetch|network/i.test(message)) return "Can't reach the server. Check your internet connection and try again.";
   return message;
 }
