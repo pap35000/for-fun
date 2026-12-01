@@ -9,6 +9,10 @@ create table if not exists public.user_data (
   updated_at timestamptz not null default now()
 );
 
+-- Let logged-in users reach the table through the Data API
+-- (needed when "Grant API access to new tables automatically" was left off).
+grant select, insert, update on public.user_data to authenticated;
+
 -- Row Level Security: every account can only read and write its own row.
 alter table public.user_data enable row level security;
 
