@@ -51,7 +51,7 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
 h1, h2, h3, h4 { margin: 0 0 0.5rem; line-height: 1.2; }
 h1 { font-size: 1.6rem; }
 h2 { font-size: 1.25rem; }
@@ -191,3 +191,7 @@ tr.edit-row td { background: var(--bg); }
 button.armed { background: var(--neg); color: #fff; border-color: var(--neg); }
 .chip-x.armed { border-radius: 999px; padding: 0.1rem 0.5rem; font-size: 0.8rem; }
 .report-name { width: auto; flex: 1 1 220px; max-width: 320px; }
+.theme-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.theme-switch button { border: none; border-radius: 0; padding: 0.3rem 0.6rem; font-size: 0.82rem; background: var(--card); color: var(--muted); }
+.theme-switch button.on { background: var(--chip); color: var(--text); font-weight: 600; }
+.topbar-right { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
