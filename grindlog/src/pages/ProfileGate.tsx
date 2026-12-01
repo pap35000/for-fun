@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useAuth } from '../lib/auth';
-import { createProfile, dobProblem, fetchProfile, usernameProblem, type Profile } from '../lib/profile';
+import { createProfile, dobProblem, fetchProfile, syncDisplayName, usernameProblem, type Profile } from '../lib/profile';
 import { DobField, UsernameField } from './AuthScreen';
 
 const ProfileContext = createContext<Profile | null>(null);
@@ -13,6 +13,8 @@ export const useProfile = () => useContext(ProfileContext);
  * Accounts made before usernames existed get a one-time "complete your profile" step.
  */
 export function ProfileGate({ userId, children }: { userId: string; children: ReactNode }) {
+  const { session } = useAuth();
+  const currentDisplayName = session?.user.user_metadata?.display_name;
   const [profile, setProfile] = useState<Profile | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
   const [error, setError] = useState('');
@@ -26,7 +28,11 @@ export function ProfileGate({ userId, children }: { userId: string; children: Re
     } else if (r.profile) {
       setProfile(r.profile);
       setState('ready');
+      // Accounts made before display names were set get theirs filled in now.
+      syncDisplayName(r.profile.username, currentDisplayName);
     } else setState('missing');
+    // Only re-run for a different account, not on every token refresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
   useEffect(() => {
@@ -57,6 +63,7 @@ export function ProfileGate({ userId, children }: { userId: string; children: Re
       <CompleteProfile
         userId={userId}
         onDone={(p) => {
+          syncDisplayName(p.username, currentDisplayName);
           setProfile(p);
           setState('ready');
         }}

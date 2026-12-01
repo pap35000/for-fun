@@ -156,7 +156,8 @@ export function AuthScreen() {
           options: {
             emailRedirectTo: window.location.origin + window.location.pathname,
             // Saved by the database into the profiles table (see supabase/profiles.sql).
-            data: { username, date_of_birth: dob },
+            // display_name also fills the Display name column in Supabase's list of users.
+            data: { username, date_of_birth: dob, display_name: username },
           },
         });
         if (error) setError(explain(error.message));

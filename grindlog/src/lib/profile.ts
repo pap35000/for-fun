@@ -60,6 +60,15 @@ export async function fetchProfile(userId: string): Promise<{ profile: Profile |
   return { profile: (data as Profile | null) ?? null, error: error ? error.message : '' };
 }
 
+/**
+ * Keep the account's display name (shown in Supabase's list of users) equal to the username.
+ * Best effort: a failure here never blocks the player.
+ */
+export async function syncDisplayName(username: string, current: unknown): Promise<void> {
+  if (!supabase || current === username) return;
+  await supabase.auth.updateUser({ data: { display_name: username } }).catch(() => undefined);
+}
+
 export async function createProfile(profile: Profile): Promise<string> {
   if (!supabase) return 'Accounts are not set up.';
   const { error } = await supabase.from('profiles').insert(profile);
