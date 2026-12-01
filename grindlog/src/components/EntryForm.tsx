@@ -254,10 +254,16 @@ export function EntryForm({ sessionId, entry, onDone }: Props) {
             ))}
         </label>
         {select('format', 'Format', FORMATS)}
-        {select('speed', 'Speed', SPEEDS)}
-        {select('bounty', 'Bounty', BOUNTY_TYPES)}
-        {text('buyInRake', 'Rake (optional)', { inputMode: 'decimal', placeholder: 'e.g. 4' })}
-        {text('fieldSize', 'Field size', { inputMode: 'numeric', placeholder: 'optional' })}
+        {/* Registering stays short; these are only shown when editing a tournament.
+            Speed and bounty type are still filled in from the name in the background. */}
+        {entry && (
+          <>
+            {select('speed', 'Speed', SPEEDS)}
+            {select('bounty', 'Bounty', BOUNTY_TYPES)}
+            {text('buyInRake', 'Rake (optional)', { inputMode: 'decimal', placeholder: 'e.g. 4' })}
+            {text('fieldSize', 'Field size', { inputMode: 'numeric', placeholder: 'optional' })}
+          </>
+        )}
       </div>
 
       {showResults ? (

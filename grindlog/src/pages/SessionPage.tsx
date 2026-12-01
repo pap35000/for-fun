@@ -89,13 +89,14 @@ export function SessionPage() {
         <EntryForm sessionId={session.id} />
       </div>
 
+      <CashesCard session={session} />
+
       <div className="card">
         <h3>Tournaments this session</h3>
         <p className="muted small">Use "+1 bullet" for re-entries and "Edit / result" when a tournament finishes.</p>
         <EntryTable entries={entries} editable />
       </div>
 
-      <CashesCard session={session} />
 
       <div className="card">
         <h3>Session details</h3>
