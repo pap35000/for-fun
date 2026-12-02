@@ -1,8 +1,9 @@
 import { Link, useNavigate } from 'react-router-dom';
+import { BreakdownTable } from '../components/BreakdownTable';
 import { MAIN, StatsGrid } from '../components/StatsGrid';
 import { useHiddenStats } from '../lib/settings';
 import { bankrollAt, recentAbi } from '../lib/bankroll';
-import { computeStats, filterByRange, sessionHours } from '../lib/calc';
+import { computeStats, filterByRange, groupData, sessionHours } from '../lib/calc';
 import { dateKey, formatHours, monthRange, weekRange } from '../lib/dates';
 import { num, useMoney } from '../lib/format';
 import { useStore } from '../lib/store';
@@ -76,6 +77,7 @@ export function Home() {
           <Link to="/reports?tab=weekly">Full weekly report →</Link>
         </div>
         <StatsGrid stats={computeStats(week.entries, week.sessions)} />
+        <BreakdownTable title="Day by day" groups={groupData(week, 'day')} showHours />
       </section>
       )}
 
@@ -86,6 +88,7 @@ export function Home() {
           <Link to="/reports?tab=monthly">Full monthly report →</Link>
         </div>
         <StatsGrid stats={computeStats(month.entries, month.sessions)} />
+        <BreakdownTable title="Week by week" groups={groupData(month, 'week')} showHours />
       </section>
       )}
     </div>
