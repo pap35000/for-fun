@@ -30,6 +30,10 @@ export const sessionDay = (s: Session) => dateKey(s.startedAt);
 /** Cashes added in the session's Cashes box (not tied to a tournament). */
 export const sessionCashes = (s: Session) => (s.cashes ?? []).filter((c) => c > 0);
 
+/** Buy-ins entered as one total for a past session. */
+export const sessionLumpBuyIns = (s: Session) => Math.max(0, s.lumpBuyIns ?? 0);
+export const sessionLumpTournaments = (s: Session) => Math.max(0, Math.round(s.lumpTournaments ?? 0));
+
 /** Session winnings not tied to a tournament: the Cashes box total (plus any older single total). */
 export const sessionLump = (s: Session) =>
   sessionCashes(s).reduce((a, b) => a + b, 0) + Math.max(0, s.lumpSumWon ?? 0);
@@ -105,17 +109,40 @@ export function computeStats(entries: Entry[], sessions: Session[], now: number 
     if (entryWinnings(e) > 0 && (!biggest || entryWinnings(e) > entryWinnings(biggest))) biggest = e;
   }
 
+  // Tournaments entered one by one; ITM %, re-entry rate and rake % are based on these only.
+  const entryTournaments = entries.length;
+  const entryCostTotal = totalCost;
+  let abiCost = totalCost;
+
+  // Past sessions added as totals (buy-ins, cashes, optional tournament count).
+  let lumpTournaments = 0;
+  let noHoursProfit = 0;
+  if (includeLump) {
+    for (const s of sessions) {
+      const cost = sessionLumpBuyIns(s);
+      const n = sessionLumpTournaments(s);
+      totalCost += cost;
+      lumpTournaments += n;
+      // Without a tournament count, these buy-ins can't be averaged into the ABI.
+      if (n > 0) abiCost += cost;
+      if ((cost > 0 || s.lumpSumWon) && sessionHours(s, now) <= 0) noHoursProfit += sessionLump(s) - cost;
+    }
+    bulletCount += lumpTournaments;
+  }
+
   const lumpSum = includeLump ? sessions.reduce((sum, s) => sum + sessionLump(s), 0) : 0;
   const winnings = cash + bounties + tickets + lumpSum;
   const profit = winnings - totalCost;
   const hours = sessions.reduce((sum, s) => sum + sessionHours(s, now), 0);
-  const tournaments = entries.length;
+  const tournaments = entryTournaments + lumpTournaments;
+  // Hourly leaves out past sessions saved without playing time.
+  const hourlyProfit = profit - noHoursProfit;
 
   return {
     sessions: sessions.length,
     tournaments,
     bullets: bulletCount,
-    reEntryRate: tournaments ? (bulletCount - tournaments) / tournaments : 0,
+    reEntryRate: entryTournaments ? (bulletCount - lumpTournaments - entryTournaments) / entryTournaments : 0,
     totalCost,
     cash,
     bounties,
@@ -125,18 +152,18 @@ export function computeStats(entries: Entry[], sessions: Session[], now: number 
     profit,
     roi: ratio(profit, totalCost),
     // ABI = average buy-in per bullet: every re-entry counts as another buy-in.
-    abi: ratio(totalCost, bulletCount),
+    abi: ratio(abiCost, bulletCount),
     itm,
-    itmPct: ratio(itm, tournaments),
+    itmPct: ratio(itm, entryTournaments),
     finalTables,
     wins,
     rake,
-    rakePct: ratio(rake, totalCost),
+    rakePct: ratio(rake, entryCostTotal),
     biggestScore: biggestScoreOf(biggest, includeLump ? sessions.flatMap(sessionCashes) : []),
     bountyShare: ratio(bounties, winnings),
     hours,
     // Per-hour numbers are meaningless for very short sessions, so need at least 15 minutes.
-    hourly: hours >= MIN_HOURS ? ratio(profit, hours) : null,
+    hourly: hours >= MIN_HOURS ? ratio(hourlyProfit, hours) : null,
     tournamentsPerHour: hours >= MIN_HOURS ? ratio(tournaments, hours) : null,
   };
 }
@@ -291,9 +318,10 @@ export function cumulativeProfit(data: Dataset): Point[] {
       total += entryProfit(e);
       points.push({ label: `${e.name} (${e.site})`, value: total });
     }
-    if (sessionLump(s) > 0) {
-      total += sessionLump(s);
-      points.push({ label: 'Session total cashes', value: total });
+    const net = sessionLump(s) - sessionLumpBuyIns(s);
+    if (sessionLump(s) > 0 || sessionLumpBuyIns(s) > 0) {
+      total += net;
+      points.push({ label: sessionLumpBuyIns(s) > 0 ? 'Session totals' : 'Session total cashes', value: total });
     }
   }
   return points;

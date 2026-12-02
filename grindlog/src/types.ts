@@ -54,6 +54,10 @@ export interface Session {
   cashes?: number[];
   /** Older single "session total" (kept so earlier data still counts). */
   lumpSumWon?: number;
+  /** Total buy-ins of a session added afterwards as totals ("Add past session"), not per tournament. */
+  lumpBuyIns?: number;
+  /** Number of tournaments in that past session, if known (used for ABI and tournament counts). */
+  lumpTournaments?: number;
 }
 
 export interface Rakeback {

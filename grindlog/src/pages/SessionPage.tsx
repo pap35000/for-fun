@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ConfirmButton } from '../components/ConfirmButton';
 import { CashesCard } from '../components/CashesCard';
+import { PastSessionForm } from '../components/PastSessionForm';
 import { EntryForm } from '../components/EntryForm';
 import { EntryTable } from '../components/EntryTable';
 import { LiveBar } from '../components/LiveBar';
 import { computeStats, sessionHours } from '../lib/calc';
 import { formatHours, toLocalInput } from '../lib/dates';
+import { useMoney } from '../lib/format';
 import { useStore } from '../lib/store';
 import { useNow } from '../lib/useNow';
 import type { Session } from '../types';
@@ -74,6 +76,8 @@ export function SessionPage() {
       </div>
 
       <LiveBar stats={stats} session={session} entries={entries} />
+
+      {session.lumpBuyIns != null && <PastTotalsCard session={session} />}
 
       <div className="card">
         <h3>Register a tournament</h3>
@@ -153,6 +157,32 @@ export function SessionPage() {
           </ConfirmButton>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** For a session added afterwards as totals: shows them and lets the player change them. */
+function PastTotalsCard({ session }: { session: Session }) {
+  const money = useMoney();
+  const [editing, setEditing] = useState(false);
+  return (
+    <div className="card">
+      <div className="section-head">
+        <h3>Session totals</h3>
+        {!editing && (
+          <button className="small-btn" onClick={() => setEditing(true)}>
+            Edit totals
+          </button>
+        )}
+      </div>
+      {editing ? (
+        <PastSessionForm session={session} onCancel={() => setEditing(false)} />
+      ) : (
+        <p>
+          Buy-ins <strong>{money(session.lumpBuyIns ?? 0)}</strong> · Cashes <strong>{money(session.lumpSumWon ?? 0)}</strong>
+          {session.lumpTournaments ? ` · ${session.lumpTournaments} tournaments` : ''}
+        </p>
+      )}
     </div>
   );
 }

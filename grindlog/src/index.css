@@ -273,3 +273,5 @@ button.danger-solid:disabled { opacity: 0.4; }
 .details dt { font-size: 0.75rem; color: var(--muted); }
 .details dd { margin: 0; font-weight: 600; }
 .danger-zone-inline { border-top: 1px solid var(--border); padding-top: 0.75rem; margin-top: 0.75rem; }
+.hero-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+.past-form h4 { margin-top: 0.75rem; }

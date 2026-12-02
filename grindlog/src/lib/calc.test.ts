@@ -257,3 +257,41 @@ describe('biggest score', () => {
     expect(st.biggestScore).toBe(300);
   });
 });
+
+describe('past session added as totals', () => {
+  const past = (id: string, extra: Partial<Session>) => ({ ...session(id, new Date(2026, 10, 25, 18).toISOString(), 0), ...extra });
+
+  it('counts buy-ins and cashes in profit and ROI', () => {
+    const s = past('p1', { lumpBuyIns: 200, lumpSumWon: 350, lumpTournaments: 10 });
+    const st = computeStats([], [s]);
+    expect(st.totalCost).toBe(200);
+    expect(st.winnings).toBe(350);
+    expect(st.profit).toBe(150);
+    expect(st.roi).toBeCloseTo(0.75);
+    expect(st.tournaments).toBe(10);
+    expect(st.abi).toBeCloseTo(20);
+  });
+
+  it('leaves the ABI alone when the number of tournaments is unknown', () => {
+    const s = past('p2', { lumpBuyIns: 500, lumpSumWon: 0 });
+    const st = computeStats([entry('p2', { buyInPrize: 10, buyInRake: 1 })], [s]);
+    expect(st.totalCost).toBe(511);
+    expect(st.abi).toBeCloseTo(11);
+    expect(st.tournaments).toBe(1);
+  });
+
+  it('keeps hourly to sessions with playing time', () => {
+    const played = session('h1', new Date(2026, 10, 26, 18).toISOString(), 2);
+    const st = computeStats([entry('h1', { cashWon: 100 })], [played, past('p3', { lumpBuyIns: 100, lumpSumWon: 1000 })]);
+    expect(st.hourly).toBeCloseTo((100 - 54) / 2);
+    const withHours = { ...past('p4', { lumpBuyIns: 100, lumpSumWon: 300 }), endedAt: new Date(2026, 10, 25, 22).toISOString() };
+    expect(computeStats([], [withHours]).hourly).toBeCloseTo(200 / 4);
+  });
+
+  it('shows in the profit chart and not in per-site breakdowns', () => {
+    const data = { sessions: [past('p5', { lumpBuyIns: 100, lumpSumWon: 40 })], entries: [] as Entry[] };
+    expect(cumulativeProfit(data).map((p) => p.value)).toEqual([-60]);
+    expect(groupData(data, 'site')).toEqual([]);
+    expect(groupData(data, 'day')[0].stats.profit).toBe(-60);
+  });
+});

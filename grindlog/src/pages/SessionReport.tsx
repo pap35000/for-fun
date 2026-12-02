@@ -62,7 +62,7 @@ export function SessionReport() {
             {new Date(session.startedAt).toLocaleString([], { dateStyle: 'full', timeStyle: 'short' })} ·{' '}
             {formatHours(sessionHours(session))}
             {session.breakMinutes ? ` (incl. ${session.breakMinutes} min break)` : ''} ·{' '}
-            {distinct(entries.map((e) => e.site)).join(', ') || 'no sites'}
+            {distinct(entries.map((e) => e.site)).join(', ') || (session.lumpBuyIns != null ? 'added as totals' : 'no sites')}
           </p>
         </div>
         <div className="actions">

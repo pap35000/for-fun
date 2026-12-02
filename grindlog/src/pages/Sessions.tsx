@@ -11,7 +11,12 @@ export function Sessions() {
 
   return (
     <div className="page">
-      <h1>Sessions</h1>
+      <div className="section-head">
+        <h1>Sessions</h1>
+        <Link className="button" to="/add-session">
+          Add past session
+        </Link>
+      </div>
       {!sessions.length && <p className="muted">No sessions yet. Start one from the home screen.</p>}
       {sessions.length > 0 && (
         <div className="card">

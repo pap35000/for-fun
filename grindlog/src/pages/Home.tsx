@@ -43,9 +43,14 @@ export function Home() {
             <h2>Ready to grind?</h2>
             <p className="muted">Start a session, register tournaments as you play, and get a report when you stop.</p>
           </div>
-          <button className="primary big" onClick={() => navigate(`/session/${startSession().id}`)}>
-            Start session
-          </button>
+          <div className="hero-actions">
+            <button className="primary big" onClick={() => navigate(`/session/${startSession().id}`)}>
+              Start session
+            </button>
+            <Link className="button" to="/add-session">
+              Add past session
+            </Link>
+          </div>
         </div>
       )}
 

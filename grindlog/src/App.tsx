@@ -15,6 +15,7 @@ import { Reports } from './pages/Reports';
 import { SessionPage } from './pages/SessionPage';
 import { SessionReport } from './pages/SessionReport';
 import { Sessions } from './pages/Sessions';
+import { AddPastSession } from './pages/AddPastSession';
 import { Settings } from './pages/Settings';
 
 const THEMES: [ThemeChoice, string][] = [
@@ -236,6 +237,7 @@ function Shell() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/sessions" element={<Sessions />} />
+            <Route path="/add-session" element={<AddPastSession />} />
             <Route path="/session/:id" element={<SessionPage />} />
             <Route path="/session/:id/report" element={<SessionReport />} />
             <Route path="/reports" element={<Reports />} />
