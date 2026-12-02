@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { EditFieldsPicker } from '../components/EditFieldsPicker';
+import { ResetAllCard } from '../components/ResetAllCard';
 import { LiveStatsPicker } from '../components/LiveBar';
 import { EXTRA, MAIN } from '../components/StatsGrid';
 import { useHiddenStats } from '../lib/settings';
@@ -100,6 +101,8 @@ export function Settings() {
           Starting bankroll, currency and rakeback are on the <Link to="/bankroll">Bankroll</Link> page.
         </p>
       </div>
+
+      <ResetAllCard />
     </div>
   );
 }

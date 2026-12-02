@@ -249,3 +249,7 @@ button.armed { background: var(--neg); color: #fff; border-color: var(--neg); }
 .star { border: none; background: none; padding: 0 0.1rem; font-size: 1.15rem; line-height: 1.2; color: var(--muted); cursor: pointer; }
 .star:hover { color: #e0a82e; }
 .star.on { color: #e0a82e; }
+.danger-zone { border-color: var(--neg); }
+.danger-zone h3 { color: var(--neg); }
+button.danger-solid { background: var(--neg); color: #fff; border-color: var(--neg); font-weight: 600; }
+button.danger-solid:disabled { opacity: 0.4; }
