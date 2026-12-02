@@ -1,4 +1,4 @@
-import { HashRouter, MemoryRouter, NavLink, Route, Routes } from 'react-router-dom';
+import { HashRouter, MemoryRouter, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { AuthProvider, useAuth } from './lib/auth';
 import { IN_ARTIFACT } from './lib/env';
@@ -50,6 +50,7 @@ function AccountMenu() {
   const { sync, syncError, retrySync } = useStore();
   const profile = useProfile();
   const { isAdmin, adminView, setAdminView } = useAdminMode();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -95,8 +96,10 @@ function AccountMenu() {
           {isAdmin && (
             <button
               onClick={() => {
+                // Go straight to the side you switched to.
                 setAdminView(!adminView);
                 setOpen(false);
+                navigate(adminView ? '/' : '/admin');
               }}
             >
               {adminView ? 'Use as player' : 'Use as admin'}
@@ -185,16 +188,21 @@ function Nav() {
   const { adminView } = useAdminMode();
   return (
     <header className="topbar">
-      <NavLink to="/" className="brand">♠ GrindLog</NavLink>
+      <NavLink to={adminView ? '/admin' : '/'} className="brand">♠ GrindLog</NavLink>
       <div className="topbar-right">
       <nav>
-        <NavLink to="/" end>Home</NavLink>
-        {activeSession && <NavLink to={`/session/${activeSession.id}`} className="live-link">● Live</NavLink>}
-        <NavLink to="/sessions">Sessions</NavLink>
-        <NavLink to="/reports">Reports</NavLink>
-        <NavLink to="/bankroll">Bankroll</NavLink>
-        <NavLink to="/settings">Settings</NavLink>
-        {adminView && <NavLink to="/admin" className="admin-link">Admin</NavLink>}
+        {adminView ? (
+          <NavLink to="/admin" className="admin-link">Admin</NavLink>
+        ) : (
+          <>
+            <NavLink to="/" end>Home</NavLink>
+            {activeSession && <NavLink to={`/session/${activeSession.id}`} className="live-link">● Live</NavLink>}
+            <NavLink to="/sessions">Sessions</NavLink>
+            <NavLink to="/reports">Reports</NavLink>
+            <NavLink to="/bankroll">Bankroll</NavLink>
+            <NavLink to="/settings">Settings</NavLink>
+          </>
+        )}
       </nav>
       <ThemeSwitch />
       {ACCOUNTS_ENABLED && <AccountMenu />}
@@ -208,6 +216,7 @@ const Router = IN_ARTIFACT ? MemoryRouter : HashRouter;
 
 function Shell() {
   const { sync } = useStore();
+  const { adminView } = useAdminMode();
   if (sync === 'loading') return <div className="center-msg muted">Loading your data…</div>;
   return (
     <Router>
@@ -217,6 +226,13 @@ function Shell() {
         <SyncProblem />
         <ImportBanner />
 
+          {adminView ? (
+            // In admin mode the account only uses the admin panel.
+            <Routes>
+              <Route path="/admin" element={<Admin />} />
+              <Route path="*" element={<Navigate to="/admin" replace />} />
+            </Routes>
+          ) : (
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/sessions" element={<Sessions />} />
@@ -225,8 +241,9 @@ function Shell() {
             <Route path="/reports" element={<Reports />} />
             <Route path="/bankroll" element={<Bankroll />} />
             <Route path="/settings" element={<Settings />} />
-            <Route path="/admin" element={<Admin />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          )}
       </main>
     </Router>
   );
