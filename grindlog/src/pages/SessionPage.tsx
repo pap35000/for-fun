@@ -4,9 +4,9 @@ import { ConfirmButton } from '../components/ConfirmButton';
 import { CashesCard } from '../components/CashesCard';
 import { EntryForm } from '../components/EntryForm';
 import { EntryTable } from '../components/EntryTable';
+import { LiveBar } from '../components/LiveBar';
 import { computeStats, sessionHours } from '../lib/calc';
 import { formatHours, toLocalInput } from '../lib/dates';
-import { pct, tone, useMoney } from '../lib/format';
 import { useStore } from '../lib/store';
 import { useNow } from '../lib/useNow';
 import type { Session } from '../types';
@@ -36,7 +36,6 @@ export function SessionPage() {
   const { id } = useParams();
   const { data, saveSession, deleteSession } = useStore();
   const navigate = useNavigate();
-  const money = useMoney();
   const session = data.sessions.find((s) => s.id === id);
   const now = useNow(!!session && !session.endedAt, 15_000);
   const [tagText, setTagText] = useState(session?.tags.join(', ') ?? '');
@@ -74,15 +73,7 @@ export function SessionPage() {
         )}
       </div>
 
-      <div className="live-strip card">
-        <div><span className="stat-label">Tournaments</span><strong>{stats.tournaments}</strong></div>
-        <div><span className="stat-label">Bullets</span><strong>{stats.bullets}</strong></div>
-        <div><span className="stat-label">Invested</span><strong>{money(stats.totalCost)}</strong></div>
-        <div><span className="stat-label">ABI</span><strong>{money(stats.abi)}</strong></div>
-        <div><span className="stat-label">Won</span><strong>{money(stats.winnings)}</strong></div>
-        <div><span className="stat-label">Profit</span><strong className={tone(stats.profit)}>{money(stats.profit)}</strong></div>
-        <div><span className="stat-label">ROI</span><strong className={tone(stats.roi)}>{pct(stats.roi)}</strong></div>
-      </div>
+      <LiveBar stats={stats} session={session} entries={entries} />
 
       <div className="card">
         <h3>Register a tournament</h3>

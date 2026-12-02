@@ -230,3 +230,7 @@ button.armed { background: var(--neg); color: #fff; border-color: var(--neg); }
 .stat-toggles legend { font-weight: 600; padding: 0 0.3rem; }
 .toggle-row { margin: 0.35rem 0; align-items: flex-start; }
 .toggle-row input { margin-top: 0.2rem; }
+.live-bar { display: flex; flex-direction: column; gap: 0.5rem; }
+.live-bar-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin: -0.4rem -0.4rem 0 0; }
+.live-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+.live-picker .chips { margin: 0; }

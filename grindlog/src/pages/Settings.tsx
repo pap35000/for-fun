@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { LiveStatsPicker } from '../components/LiveBar';
 import { EXTRA, MAIN } from '../components/StatsGrid';
 import { useHiddenStats } from '../lib/settings';
 import { useStore } from '../lib/store';
@@ -74,6 +75,14 @@ export function Settings() {
             Reset to default
           </button>
         </div>
+      </div>
+
+      <div className="card">
+        <h3>Live session bar</h3>
+        <p className="muted small">
+          Choose what the bar at the top of a running session shows. You can also change this during a session with its Customize button.
+        </p>
+        <LiveStatsPicker />
       </div>
 
       <div className="card">
