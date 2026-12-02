@@ -1,6 +1,7 @@
 import { Fragment, useState, type FormEvent, type ReactNode } from 'react';
 import { buyIn, bullets, entryCost, entryProfit, entryWinnings } from '../lib/calc';
 import { tone, useMoney } from '../lib/format';
+import { useDefaults } from '../lib/defaults';
 import { parseAmount } from '../lib/parse';
 import { useStore } from '../lib/store';
 import type { Entry } from '../types';
@@ -78,6 +79,7 @@ const PAGE_SIZES = [10, 20, 50, 0];
 export function EntryTable({ entries, editable = false, paged = false }: { entries: Entry[]; editable?: boolean; paged?: boolean }) {
   const money = useMoney();
   const { data, saveEntry, deleteEntry, saveSettings } = useStore();
+  const defaults = useDefaults();
   const [editing, setEditing] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   // A newly registered tournament goes to the top of the list, so jump back to page 1
@@ -92,7 +94,7 @@ export function EntryTable({ entries, editable = false, paged = false }: { entri
   if (!entries.length) return <p className="muted">No tournaments yet.</p>;
   const span = 1 + columns.length + (editable ? 2 : 0);
 
-  const pageSize = paged ? (data.settings.tablePageSize ?? 10) : 0;
+  const pageSize = paged ? (data.settings.tablePageSize ?? defaults.tablePageSize) : 0;
   // Starred tournaments first, then newest first.
   const ordered = paged
     ? [...entries].sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite) || b.createdAt.localeCompare(a.createdAt))

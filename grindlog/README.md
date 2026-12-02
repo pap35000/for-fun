@@ -30,6 +30,27 @@ How it works:
 - On the first log in, if the browser has data from before accounts, the app offers to import it.
 - If the same account is open on two PCs at once, the last save wins. Fine for one player per account; to be improved later.
 
+## Admin panel
+
+Admins get an **Admin** page (overview with a 30-day activity chart, players list with details, block / delete account, default settings for new players, and a message banner for all players). Revenue comes later with payments.
+
+Setup, once:
+
+1. Supabase **SQL Editor → New query**: paste `supabase/admin.sql`, **Run** (after `schema.sql` and `profiles.sql`).
+2. Make yourself an admin (use your own email):
+
+   ```sql
+   insert into public.admins (user_id) select id from auth.users where email = 'you@example.com' on conflict do nothing;
+   ```
+
+3. Log out and back in. The **Admin** link appears in the top menu. The account menu has **Use as player / Use as admin** to see the app as a normal player.
+
+Security: the database decides who's an admin. Admin data comes from functions that refuse anyone not in the `admins` table, and the `admins` table can only be changed in the SQL Editor. Blocked players can't read or save data. Admins can't block or delete their own account from the panel.
+
+Defaults: a player follows the admin's defaults for any setting they haven't changed themselves; brand-new players also start with the default currency.
+
+The admin panel is not part of the claude.ai test page (it has no accounts).
+
 ## Put it online with accounts (Netlify)
 
 The claude.ai page can't reach Supabase (its sandbox blocks outside servers), so the accounts version is hosted as a normal website. `netlify.toml` at the repo root holds the build settings.

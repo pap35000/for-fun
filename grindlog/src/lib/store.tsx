@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { AppData, Entry, Rakeback, SavedReport, Session, Settings } from '../types';
+import { useDefaults } from './defaults';
 import { DATA_TABLE, supabase } from './supabase';
 
 const STORAGE_KEY = 'grindlog:v1';
@@ -88,6 +89,7 @@ const StoreContext = createContext<Store | null>(null);
 
 export function StoreProvider({ children, userId }: { children: ReactNode; userId?: string }) {
   const cloud = !!(userId && supabase);
+  const defaultCurrency = useDefaults().currency;
   const key = localKey(userId);
   const [data, setData] = useState<AppData>(() => load(key));
   const [sync, setSync] = useState<SyncStatus>(cloud ? 'loading' : 'local');
@@ -137,6 +139,8 @@ export function StoreProvider({ children, userId }: { children: ReactNode; userI
           }
           const legacy = load(STORAGE_KEY);
           if (!dismissed && hasData(legacy)) setImportOffer(legacy);
+          // A brand-new account starts with the app's default currency.
+          setData((d) => (hasData(d) || d.settings.currency === defaultCurrency ? d : { ...d, settings: { ...d.settings, currency: defaultCurrency } }));
         }
         loaded.current = true;
         setSync('saved');

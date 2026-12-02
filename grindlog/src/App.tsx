@@ -6,7 +6,9 @@ import { StoreProvider, useStore, type SyncStatus } from './lib/store';
 import { ACCOUNTS_ENABLED } from './lib/supabase';
 import { useTheme, type ThemeChoice } from './lib/theme';
 import { AuthScreen, NewPasswordScreen } from './pages/AuthScreen';
-import { ProfileGate, useProfile } from './pages/ProfileGate';
+import { ProfileGate, useAdminMode, useProfile } from './pages/ProfileGate';
+import { Admin } from './pages/Admin';
+import { AppConfigProvider, useAppConfig } from './lib/appConfigContext';
 import { Bankroll } from './pages/Bankroll';
 import { Home } from './pages/Home';
 import { Reports } from './pages/Reports';
@@ -47,6 +49,7 @@ function AccountMenu() {
   const { session, signOut } = useAuth();
   const { sync, syncError, retrySync } = useStore();
   const profile = useProfile();
+  const { isAdmin, adminView, setAdminView } = useAdminMode();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -89,6 +92,16 @@ function AccountMenu() {
             <br />
             {session.user.email}
           </p>
+          {isAdmin && (
+            <button
+              onClick={() => {
+                setAdminView(!adminView);
+                setOpen(false);
+              }}
+            >
+              {adminView ? 'Use as player' : 'Use as admin'}
+            </button>
+          )}
           <button onClick={() => signOut()}>Log out</button>
         </div>
       )}
@@ -114,6 +127,42 @@ function SyncProblem() {
   );
 }
 
+/** The admin's message to all players; each player can close it until a new one is published. */
+function AnnouncementBanner() {
+  const { config } = useAppConfig();
+  const text = config?.announcement ?? '';
+  const stamp = config?.announcementUpdatedAt ?? '';
+  const key = 'grindlog:announcement-closed';
+  const [closed, setClosed] = useState(() => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  });
+  if (!text || closed === stamp) return null;
+  return (
+    <div className="announcement" role="status">
+      <span>{text}</span>
+      <button
+        type="button"
+        className="chip-x"
+        aria-label="Close message"
+        onClick={() => {
+          setClosed(stamp);
+          try {
+            localStorage.setItem(key, stamp);
+          } catch {
+            // ignore
+          }
+        }}
+      >
+        ×
+      </button>
+    </div>
+  );
+}
+
 function ImportBanner() {
   const { importOffer, acceptImport, dismissImport } = useStore();
   if (!importOffer) return null;
@@ -133,6 +182,7 @@ function ImportBanner() {
 
 function Nav() {
   const { activeSession } = useStore();
+  const { adminView } = useAdminMode();
   return (
     <header className="topbar">
       <NavLink to="/" className="brand">♠ GrindLog</NavLink>
@@ -144,6 +194,7 @@ function Nav() {
         <NavLink to="/reports">Reports</NavLink>
         <NavLink to="/bankroll">Bankroll</NavLink>
         <NavLink to="/settings">Settings</NavLink>
+        {adminView && <NavLink to="/admin" className="admin-link">Admin</NavLink>}
       </nav>
       <ThemeSwitch />
       {ACCOUNTS_ENABLED && <AccountMenu />}
@@ -162,6 +213,7 @@ function Shell() {
     <Router>
       <Nav />
       <main>
+        <AnnouncementBanner />
         <SyncProblem />
         <ImportBanner />
 
@@ -173,6 +225,7 @@ function Shell() {
             <Route path="/reports" element={<Reports />} />
             <Route path="/bankroll" element={<Bankroll />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/admin" element={<Admin />} />
           </Routes>
       </main>
     </Router>
@@ -192,11 +245,13 @@ function Gate() {
   if (recovery) return <NewPasswordScreen />;
   if (!session) return <AuthScreen />;
   return (
-    <ProfileGate key={session.user.id} userId={session.user.id}>
-      <StoreProvider userId={session.user.id}>
-        <Shell />
-      </StoreProvider>
-    </ProfileGate>
+    <AppConfigProvider>
+      <ProfileGate key={session.user.id} userId={session.user.id}>
+        <StoreProvider userId={session.user.id}>
+          <Shell />
+        </StoreProvider>
+      </ProfileGate>
+    </AppConfigProvider>
   );
 }
 

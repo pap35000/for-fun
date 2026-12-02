@@ -8,6 +8,8 @@ export interface Profile {
   id: string;
   username: string;
   date_of_birth: string;
+  /** Set by an admin (see supabase/admin.sql). */
+  blocked?: boolean;
 }
 
 /** Returns an error message, or '' when the username is valid. */
@@ -56,7 +58,7 @@ export async function isUsernameAvailable(name: string): Promise<boolean | null>
 
 export async function fetchProfile(userId: string): Promise<{ profile: Profile | null; error: string }> {
   if (!supabase) return { profile: null, error: '' };
-  const { data, error } = await supabase.from('profiles').select('id, username, date_of_birth').eq('id', userId).maybeSingle();
+  const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
   return { profile: (data as Profile | null) ?? null, error: error ? error.message : '' };
 }
 

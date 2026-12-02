@@ -1,12 +1,27 @@
 import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useAuth } from '../lib/auth';
+import { isAdmin } from '../lib/admin';
 import { createProfile, dobProblem, fetchProfile, syncDisplayName, usernameProblem, type Profile } from '../lib/profile';
 import { DobField, UsernameField } from './AuthScreen';
 
 const ProfileContext = createContext<Profile | null>(null);
+interface AdminMode {
+  /** The account is an admin. */
+  isAdmin: boolean;
+  /** An admin using the app as an admin (not as a normal player). */
+  adminView: boolean;
+  setAdminView: (on: boolean) => void;
+}
+const AdminContext = createContext<AdminMode>({ isAdmin: false, adminView: false, setAdminView: () => {} });
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const useProfile = () => useContext(ProfileContext);
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const useIsAdmin = () => useContext(AdminContext).adminView;
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const useAdminMode = () => useContext(AdminContext);
 
 /**
  * After log in: load the account's profile (username, date of birth).
@@ -18,6 +33,24 @@ export function ProfileGate({ userId, children }: { userId: string; children: Re
   const [profile, setProfile] = useState<Profile | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
   const [error, setError] = useState('');
+  const [admin, setAdmin] = useState(false);
+  // Admins can switch between using the app as an admin or as a normal player (remembered per browser).
+  const modeKey = `grindlog:admin-view:${userId}`;
+  const [adminViewPref, setAdminViewPref] = useState(() => {
+    try {
+      return localStorage.getItem(modeKey) !== 'player';
+    } catch {
+      return true;
+    }
+  });
+  const setAdminView = (on: boolean) => {
+    setAdminViewPref(on);
+    try {
+      localStorage.setItem(modeKey, on ? 'admin' : 'player');
+    } catch {
+      // per-browser preference only
+    }
+  };
 
   const load = useCallback(async () => {
     setState('loading');
@@ -27,6 +60,7 @@ export function ProfileGate({ userId, children }: { userId: string; children: Re
       setState('error');
     } else if (r.profile) {
       setProfile(r.profile);
+      setAdmin(await isAdmin());
       setState('ready');
       // Accounts made before display names were set get theirs filled in now.
       syncDisplayName(r.profile.username, currentDisplayName);
@@ -69,7 +103,12 @@ export function ProfileGate({ userId, children }: { userId: string; children: Re
         }}
       />
     );
-  return <ProfileContext.Provider value={profile}>{children}</ProfileContext.Provider>;
+  if (profile?.blocked) return <BlockedScreen />;
+  return (
+    <ProfileContext.Provider value={profile}>
+      <AdminContext.Provider value={{ isAdmin: admin, adminView: admin && adminViewPref, setAdminView }}>{children}</AdminContext.Provider>
+    </ProfileContext.Provider>
+  );
 }
 
 function CompleteProfile({ userId, onDone }: { userId: string; onDone: (p: Profile) => void }) {
@@ -111,6 +150,22 @@ function CompleteProfile({ userId, onDone }: { userId: string; onDone: (p: Profi
           Log out
         </button>
       </form>
+    </div>
+  );
+}
+
+function BlockedScreen() {
+  const { signOut } = useAuth();
+  return (
+    <div className="auth-wrap">
+      <div className="card auth-card" role="alert">
+        <div className="brand big-brand">♠ GrindLog</div>
+        <h2>Your account is blocked</h2>
+        <p className="muted">You can't use GrindLog with this account right now. If you think this is a mistake, contact support.</p>
+        <button className="primary" onClick={() => signOut()}>
+          Log out
+        </button>
+      </div>
     </div>
   );
 }

@@ -1,8 +1,9 @@
-import { DEFAULT_HIDDEN_STATS } from '../types';
+import { useDefaults } from './defaults';
 import { useStore } from './store';
 
-/** The stats this player has chosen to hide (defaults to DEFAULT_HIDDEN_STATS). */
+/** The stats this player has chosen to hide (or the app's default hidden stats). */
 export function useHiddenStats(): Set<string> {
   const { data } = useStore();
-  return new Set(data.settings.hiddenStats ?? DEFAULT_HIDDEN_STATS);
+  const defaults = useDefaults();
+  return new Set(data.settings.hiddenStats ?? defaults.hiddenStats);
 }

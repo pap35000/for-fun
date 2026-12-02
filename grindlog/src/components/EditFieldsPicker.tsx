@@ -1,4 +1,5 @@
 import { useStore } from '../lib/store';
+import { useDefaults } from '../lib/defaults';
 import { EDIT_FIELD_KEYS } from '../types';
 
 export const EDIT_FIELD_LABELS: Record<string, string> = {
@@ -17,7 +18,8 @@ export const EDIT_FIELD_LABELS: Record<string, string> = {
 
 export function useEditFields(): [string[], (keys: string[]) => void] {
   const { data, saveSettings } = useStore();
-  const keys = data.settings.editFields ?? EDIT_FIELD_KEYS;
+  const defaults = useDefaults();
+  const keys = data.settings.editFields ?? defaults.editFields;
   return [keys, (next) => saveSettings({ ...data.settings, editFields: next })];
 }
 

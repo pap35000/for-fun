@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useDefaults } from '../lib/defaults';
 import { emptyData, useStore } from '../lib/store';
 import { useProfile } from '../pages/ProfileGate';
 
@@ -9,6 +10,7 @@ import { useProfile } from '../pages/ProfileGate';
 export function ResetAllCard() {
   const { data, replaceAll } = useStore();
   const profile = useProfile();
+  const defaults = useDefaults();
   const expected = profile?.username ?? 'RESET';
   const [typed, setTyped] = useState('');
   const [done, setDone] = useState(false);
@@ -21,7 +23,8 @@ export function ResetAllCard() {
   const reset = (ev: FormEvent) => {
     ev.preventDefault();
     if (!matches) return;
-    replaceAll(emptyData());
+    const fresh = emptyData();
+    replaceAll({ ...fresh, settings: { ...fresh.settings, currency: defaults.currency } });
     setTyped('');
     setDone(true);
   };

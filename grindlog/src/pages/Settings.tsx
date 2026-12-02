@@ -5,7 +5,7 @@ import { LiveStatsPicker } from '../components/LiveBar';
 import { EXTRA, MAIN } from '../components/StatsGrid';
 import { useHiddenStats } from '../lib/settings';
 import { useStore } from '../lib/store';
-import { DEFAULT_HIDDEN_STATS } from '../types';
+import { useDefaults } from '../lib/defaults';
 
 const DESCRIPTIONS: Record<string, string> = {
   profit: 'Total won minus total buy-ins',
@@ -38,6 +38,7 @@ type Tab = (typeof TABS)[number][0];
 export function Settings() {
   const { data, saveSettings } = useStore();
   const hidden = useHiddenStats();
+  const defaults = useDefaults();
   const isDefault = !data.settings.hiddenStats;
 
   const toggle = (key: string, show: boolean) => {
@@ -91,7 +92,7 @@ export function Settings() {
             <button
               disabled={isDefault}
               onClick={() => saveSettings({ ...data.settings, hiddenStats: undefined })}
-              title={`Default hides: ${DEFAULT_HIDDEN_STATS.length} stats`}
+              title={`Default hides: ${defaults.hiddenStats.length} stats`}
             >
               Reset to default
             </button>
@@ -115,7 +116,7 @@ export function Settings() {
               <span>Tournaments per page</span>
               <select
                 id="settings-page-size"
-                value={data.settings.tablePageSize ?? 10}
+                value={data.settings.tablePageSize ?? defaults.tablePageSize}
                 onChange={(e) => saveSettings({ ...data.settings, tablePageSize: Number(e.target.value) })}
               >
                 {[10, 20, 50, 0].map((n) => (

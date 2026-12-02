@@ -3,7 +3,8 @@ import { sessionCashes, entryWinnings, type Stats } from '../lib/calc';
 import { formatHours } from '../lib/dates';
 import { pct, tone, useMoney } from '../lib/format';
 import { useStore } from '../lib/store';
-import { DEFAULT_LIVE_STATS, type Entry, type Session } from '../types';
+import { useDefaults } from '../lib/defaults';
+import type { Entry, Session } from '../types';
 
 type Money = ReturnType<typeof useMoney>;
 
@@ -35,7 +36,8 @@ export const LIVE_ITEMS: LiveItem[] = [
 
 export function useLiveStats(): [string[], (keys: string[]) => void] {
   const { data, saveSettings } = useStore();
-  const keys = data.settings.liveStats ?? DEFAULT_LIVE_STATS;
+  const defaults = useDefaults();
+  const keys = data.settings.liveStats ?? defaults.liveStats;
   return [keys, (next) => saveSettings({ ...data.settings, liveStats: next })];
 }
 
