@@ -69,18 +69,66 @@ function RowCash({ entry }: { entry: Entry }) {
   );
 }
 
-export function EntryTable({ entries, editable = false }: { entries: Entry[]; editable?: boolean }) {
+const PAGE_SIZES = [10, 20, 50, 0];
+
+/**
+ * `paged`: newest first, split into pages (or one scrolling list for "All"),
+ * so a long session doesn't stretch the whole page.
+ */
+export function EntryTable({ entries, editable = false, paged = false }: { entries: Entry[]; editable?: boolean; paged?: boolean }) {
   const money = useMoney();
-  const { saveEntry, deleteEntry } = useStore();
+  const { data, saveEntry, deleteEntry, saveSettings } = useStore();
   const [editing, setEditing] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
+  // A newly registered tournament goes to the top of the list, so jump back to page 1
+  // (done while rendering, so the old page never flashes).
+  const [seenCount, setSeenCount] = useState(entries.length);
+  if (seenCount !== entries.length) {
+    setSeenCount(entries.length);
+    setPage(0);
+  }
   const columns = TABLE_COLUMNS;
 
   if (!entries.length) return <p className="muted">No tournaments yet.</p>;
   const span = 1 + columns.length + (editable ? 2 : 0);
 
+  const pageSize = paged ? (data.settings.tablePageSize ?? 10) : 0;
+  // Starred tournaments first, then newest first.
+  const ordered = paged
+    ? [...entries].sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite) || b.createdAt.localeCompare(a.createdAt))
+    : entries;
+  const pages = pageSize ? Math.max(1, Math.ceil(ordered.length / pageSize)) : 1;
+  const current = Math.min(page, pages - 1);
+  const shown = pageSize ? ordered.slice(current * pageSize, current * pageSize + pageSize) : ordered;
+  const scrolls = paged && pageSize === 0;
+
   return (
     <>
-      <div className="table-wrap">
+      {paged && (
+        <div className="table-tools">
+          <label className="inline-select">
+            <span>Show</span>
+            <select
+              id="table-page-size"
+              value={pageSize}
+              onChange={(e) => {
+                saveSettings({ ...data.settings, tablePageSize: Number(e.target.value) });
+                setPage(0);
+              }}
+            >
+              {PAGE_SIZES.map((n) => (
+                <option key={n} value={n}>
+                  {n ? `${n} per page` : 'All (scroll)'}
+                </option>
+              ))}
+            </select>
+          </label>
+          <span className="muted small">
+            {ordered.length} tournament{ordered.length === 1 ? '' : 's'} · favourites first, then newest
+          </span>
+        </div>
+      )}
+      <div className={`table-wrap ${scrolls ? 'table-scroll' : ''}`}>
         <table>
           <thead>
             <tr>
@@ -95,12 +143,28 @@ export function EntryTable({ entries, editable = false }: { entries: Entry[]; ed
             </tr>
           </thead>
           <tbody>
-            {entries.map((e) => (
+            {shown.map((e) => (
               <Fragment key={e.id}>
                 <tr>
                   <td>
-                    <strong>{e.name}</strong>
-                    <div className="muted small">{e.site}</div>
+                    <div className="name-cell">
+                      {editable && (
+                        <button
+                          type="button"
+                          className={`star ${e.favorite ? 'on' : ''}`}
+                          aria-pressed={!!e.favorite}
+                          aria-label={e.favorite ? `Remove ${e.name} from favourites` : `Add ${e.name} to favourites`}
+                          title={e.favorite ? 'Favourite: shown at the top' : 'Add to favourites'}
+                          onClick={() => saveEntry({ ...e, favorite: !e.favorite })}
+                        >
+                          {e.favorite ? '★' : '☆'}
+                        </button>
+                      )}
+                      <div>
+                        <strong>{e.name}</strong>
+                        <div className="muted small">{e.site}</div>
+                      </div>
+                    </div>
                   </td>
                   {columns.map((c) => (
                     <td key={c.key} className={`${c.right ? 'r' : ''} ${c.className?.(e) ?? ''}`}>
@@ -138,6 +202,19 @@ export function EntryTable({ entries, editable = false }: { entries: Entry[]; ed
           </tbody>
         </table>
       </div>
+      {pages > 1 && (
+        <nav className="pager" aria-label="Tournament pages">
+          <button type="button" className="small-btn" disabled={current === 0} onClick={() => setPage(current - 1)}>
+            ← Previous
+          </button>
+          <span className="small">
+            Page {current + 1} of {pages}
+          </span>
+          <button type="button" className="small-btn" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
+            Next →
+          </button>
+        </nav>
+      )}
     </>
   );
 }

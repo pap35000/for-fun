@@ -239,3 +239,13 @@ button.armed { background: var(--neg); color: #fff; border-color: var(--neg); }
 .row-cash input.invalid { outline: 2px solid var(--neg); }
 .row-cash .small-btn { margin-left: 0; padding: 0.3rem 0.6rem; }
 .form-tools { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.table-tools { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; flex-wrap: wrap; }
+.inline-select { flex-direction: row; align-items: center; gap: 0.4rem; }
+.inline-select select { width: auto; }
+.table-scroll { max-height: 480px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+.table-scroll thead th { position: sticky; top: 0; background: var(--card); z-index: 1; }
+.pager { display: flex; justify-content: center; align-items: center; gap: 0.75rem; margin-top: 0.6rem; }
+.name-cell { display: flex; gap: 0.4rem; align-items: flex-start; }
+.star { border: none; background: none; padding: 0 0.1rem; font-size: 1.15rem; line-height: 1.2; color: var(--muted); cursor: pointer; }
+.star:hover { color: #e0a82e; }
+.star.on { color: #e0a82e; }

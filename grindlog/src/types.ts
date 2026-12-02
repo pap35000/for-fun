@@ -31,6 +31,8 @@ export interface Entry {
   ticketValue: number;
   notes: string;
   createdAt: string;
+  /** Starred in the session's list: shown at the top. */
+  favorite?: boolean;
 }
 
 export interface Session {
@@ -72,6 +74,8 @@ export interface Settings {
   liveStats?: string[];
   /** Fields shown when editing a tournament. Missing means all of EDIT_FIELD_KEYS. */
   editFields?: string[];
+  /** Tournaments per page in a session's list: 10, 20, 50, or 0 for all (scrolling). Missing means 10. */
+  tablePageSize?: number;
 }
 
 /** Hidden until the player switches them on in Settings. */
