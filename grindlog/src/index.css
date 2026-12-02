@@ -22,31 +22,31 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --bg: #0f1412;
-    --card: #18201c;
+    --card: #1d2b24;
     --text: #e6ece9;
     --muted: #94a39b;
-    --border: #2a3530;
+    --border: #33493d;
     --accent: #2fb57a;
     --accent-text: #08130e;
     --pos: #46c98c;
     --neg: #ff7a7a;
     --live: #ff6b4d;
-    --chip: #222c27;
+    --chip: #293b32;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
   --bg: #0f1412;
-  --card: #18201c;
+  --card: #1d2b24;
   --text: #e6ece9;
   --muted: #94a39b;
-  --border: #2a3530;
+  --border: #33493d;
   --accent: #2fb57a;
   --accent-text: #08130e;
   --pos: #46c98c;
   --neg: #ff7a7a;
   --live: #ff6b4d;
-  --chip: #222c27;
+  --chip: #293b32;
   color-scheme: dark;
 }
 
