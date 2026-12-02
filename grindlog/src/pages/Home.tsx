@@ -1,7 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { BreakdownTable } from '../components/BreakdownTable';
-import { MAIN, StatsGrid } from '../components/StatsGrid';
-import { useHiddenStats } from '../lib/settings';
+import { StatsGrid } from '../components/StatsGrid';
 import { bankrollAt, recentAbi } from '../lib/bankroll';
 import { computeStats, filterByRange, groupData, sessionHours } from '../lib/calc';
 import { dateKey, formatHours, monthRange, weekRange } from '../lib/dates';
@@ -15,10 +14,9 @@ export function Home() {
   const today = dateKey(new Date());
   const week = filterByRange(data, weekRange(today));
   const month = filterByRange(data, monthRange(today));
-  const hidden = useHiddenStats();
-  const anyStatShown = MAIN.some((m) => !hidden.has(m.key));
-  const showWeek = anyStatShown && week.sessions.length > 0;
-  const showMonth = anyStatShown && month.sessions.length > 0;
+  // Only periods with something played are shown.
+  const showWeek = week.sessions.length > 0;
+  const showMonth = month.sessions.length > 0;
   const bankroll = bankrollAt(data, today);
   const abi = recentAbi(data, today);
 
@@ -69,7 +67,7 @@ export function Home() {
         </Link>
       </div>
 
-      {/* A period with nothing played (or with every main stat switched off) isn't shown at all. */}
+      {/* A period with nothing played isn't shown at all. */}
       {showWeek && (
       <section>
         <div className="section-head">
