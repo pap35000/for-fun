@@ -4,6 +4,7 @@ import { useMoney } from '../lib/format';
 import { bountyFromName, parseAmount, resolveBuyIn, speedFromName } from '../lib/parse';
 import type { BuyInResult } from '../lib/parse';
 import { newId, useStore } from '../lib/store';
+import { EditFieldsPicker, useEditFields } from './EditFieldsPicker';
 import { tournamentSuggestions, type Suggestion } from '../lib/suggest';
 import { BOUNTY_TYPES, FORMATS, SPEEDS, type BountyType, type Entry, type Format, type Speed } from '../types';
 
@@ -50,6 +51,11 @@ export function EntryForm({ sessionId, entry, onDone }: Props) {
   const [f, setF] = useState<Fields>(() => toFields(entry, lastSite));
   const [showResults, setShowResults] = useState(!!entry);
   const [errors, setErrors] = useState<string[]>([]);
+  // Which optional fields to show; hidden fields keep their saved values.
+  const [shownFields] = useEditFields();
+  const shows = (k: string) => shownFields.includes(k);
+  const [customizing, setCustomizing] = useState(false);
+  const resultKeys = ['reEntries', 'addOnCost', 'finish', 'cashWon', 'bountiesWon', 'ticketValue', 'notes'];
   const sites = distinct([...DEFAULT_SITES, ...data.entries.map((e) => e.site)]);
 
   // Fields the user hasn't typed into yet get filled from the tournament name.
@@ -192,6 +198,15 @@ export function EntryForm({ sessionId, entry, onDone }: Props) {
 
   return (
     <form className="entry-form" onSubmit={submit}>
+      {entry && (
+        <div className="form-tools">
+          <span className="muted small">{customizing ? 'Choose which fields to show when editing:' : ''}</span>
+          <button type="button" className="small-btn" aria-expanded={customizing} onClick={() => setCustomizing(!customizing)}>
+            {customizing ? 'Done' : 'Customize fields'}
+          </button>
+        </div>
+      )}
+      {entry && customizing && <EditFieldsPicker />}
       <div className="form-grid">
         {text('site', 'Site', { list: 'site-list', required: true, placeholder: 'GGPoker' })}
         <datalist id="site-list">
@@ -258,30 +273,34 @@ export function EntryForm({ sessionId, entry, onDone }: Props) {
             Speed and bounty type are still filled in from the name in the background. */}
         {entry && (
           <>
-            {select('speed', 'Speed', SPEEDS)}
-            {select('bounty', 'Bounty', BOUNTY_TYPES)}
-            {text('buyInRake', 'Rake (optional)', { inputMode: 'decimal', placeholder: 'e.g. 4' })}
-            {text('fieldSize', 'Field size', { inputMode: 'numeric', placeholder: 'optional' })}
+            {shows('speed') && select('speed', 'Speed', SPEEDS)}
+            {shows('bounty') && select('bounty', 'Bounty', BOUNTY_TYPES)}
+            {shows('buyInRake') && text('buyInRake', 'Rake (optional)', { inputMode: 'decimal', placeholder: 'e.g. 4' })}
+            {shows('fieldSize') && text('fieldSize', 'Field size', { inputMode: 'numeric', placeholder: 'optional' })}
           </>
         )}
       </div>
 
       {showResults ? (
-        <>
-          <h4>Result</h4>
-          <div className="form-grid">
-            {text('reEntries', 'Re-entries', { inputMode: 'numeric' })}
-            {moneyField('addOnCost', 'Add-ons / rebuys cost')}
-            {text('finish', 'Finish position', { inputMode: 'numeric', placeholder: 'e.g. 37' })}
-            {moneyField('cashWon', 'Cash won')}
-            {moneyField('bountiesWon', 'Bounties won')}
-            {moneyField('ticketValue', 'Ticket value won')}
-          </div>
-          <label className="full">
-            <span>Notes / key hands</span>
-            <textarea rows={2} value={f.notes} onChange={(e) => set('notes', e.target.value)} />
-          </label>
-        </>
+        resultKeys.some(shows) && (
+          <>
+            <h4>Result</h4>
+            <div className="form-grid">
+              {shows('reEntries') && text('reEntries', 'Re-entries', { inputMode: 'numeric' })}
+              {shows('addOnCost') && moneyField('addOnCost', 'Add-ons / rebuys cost')}
+              {shows('finish') && text('finish', 'Finish position', { inputMode: 'numeric', placeholder: 'e.g. 37' })}
+              {shows('cashWon') && moneyField('cashWon', 'Cash won')}
+              {shows('bountiesWon') && moneyField('bountiesWon', 'Bounties won')}
+              {shows('ticketValue') && moneyField('ticketValue', 'Ticket value won')}
+            </div>
+            {shows('notes') && (
+              <label className="full">
+                <span>Notes / key hands</span>
+                <textarea rows={2} value={f.notes} onChange={(e) => set('notes', e.target.value)} />
+              </label>
+            )}
+          </>
+        )
       ) : (
         <button type="button" className="link" onClick={() => setShowResults(true)}>
           + Add result now (you can also fill it in later)

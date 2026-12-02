@@ -28,17 +28,6 @@ const TABLE_COLUMNS: Column[] = [
   { key: 'buyIn', label: 'Buy-in', right: true, cell: (e, m) => m(buyIn(e)) },
   { key: 'bullets', label: 'Bullets', right: true, cell: (e) => bullets(e) },
   { key: 'cost', label: 'Cost', right: true, cell: (e, m) => m(entryCost(e)) },
-  {
-    key: 'finish',
-    label: 'Finish',
-    right: true,
-    cell: (e) => (
-      <>
-        {e.finish ?? '–'}
-        {e.fieldSize ? <span className="muted"> / {e.fieldSize}</span> : null}
-      </>
-    ),
-  },
   { key: 'won', label: 'Won', right: true, cell: (e, m) => m(entryWinnings(e)) },
   { key: 'profit', label: 'Profit', right: true, cell: (e, m) => m(entryProfit(e)), className: (e) => tone(entryProfit(e)) },
 ];

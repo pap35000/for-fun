@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { EditFieldsPicker } from '../components/EditFieldsPicker';
 import { LiveStatsPicker } from '../components/LiveBar';
 import { EXTRA, MAIN } from '../components/StatsGrid';
 import { useHiddenStats } from '../lib/settings';
@@ -83,6 +84,14 @@ export function Settings() {
           Choose what the bar at the top of a running session shows. You can also change this during a session with its Customize button.
         </p>
         <LiveStatsPicker />
+      </div>
+
+      <div className="card">
+        <h3>Edit / result form</h3>
+        <p className="muted small">
+          Choose which fields appear when you edit a tournament. Site, tournament and format are always shown. Hidden fields keep what's already saved.
+        </p>
+        <EditFieldsPicker />
       </div>
 
       <div className="card">

@@ -238,3 +238,4 @@ button.armed { background: var(--neg); color: #fff; border-color: var(--neg); }
 .row-cash input { width: 5.5rem; padding: 0.3rem 0.45rem; font-size: 0.9rem; }
 .row-cash input.invalid { outline: 2px solid var(--neg); }
 .row-cash .small-btn { margin-left: 0; padding: 0.3rem 0.6rem; }
+.form-tools { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }

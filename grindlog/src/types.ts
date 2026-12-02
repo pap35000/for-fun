@@ -70,10 +70,15 @@ export interface Settings {
   hiddenStats?: string[];
   /** What the bar at the top of a live session shows, in order. Missing means DEFAULT_LIVE_STATS. */
   liveStats?: string[];
+  /** Fields shown when editing a tournament. Missing means all of EDIT_FIELD_KEYS. */
+  editFields?: string[];
 }
 
 /** Hidden until the player switches them on in Settings. */
 export const DEFAULT_HIDDEN_STATS = ['finalTables', 'wins', 'bountyShare', 'rake', 'rakePct'];
+
+/** Optional fields of the Edit / result form (site, tournament and format are always shown). */
+export const EDIT_FIELD_KEYS = ['speed', 'bounty', 'buyInRake', 'fieldSize', 'reEntries', 'addOnCost', 'finish', 'cashWon', 'bountiesWon', 'ticketValue', 'notes'];
 
 /** The live session bar's default items. */
 export const DEFAULT_LIVE_STATS = ['tournaments', 'bullets', 'invested', 'abi', 'won', 'profit', 'roi'];
