@@ -80,7 +80,7 @@ export function SessionPage() {
         <EntryForm sessionId={session.id} />
       </div>
 
-      <CashesCard session={session} />
+      <CashesCard session={session} entries={entries} />
 
       <div className="card">
         <h3>Tournaments this session</h3>

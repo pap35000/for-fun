@@ -1,21 +1,25 @@
 import { useState, type FormEvent } from 'react';
-import { sessionCashes, sessionLump } from '../lib/calc';
+import { entryWinnings, sessionCashes, sessionLump } from '../lib/calc';
 import { useMoney } from '../lib/format';
 import { parseAmount } from '../lib/parse';
 import { useStore } from '../lib/store';
-import type { Session } from '../types';
+import type { Entry, Session } from '../types';
 
 /**
  * One box for the session's cashes: type an amount, press Enter, and it adds to the session total.
  * 5, then 10 -> 15, then 8 -> 23. Each amount stays listed so a typo can be removed.
  */
-export function CashesCard({ session }: { session: Session }) {
+export function CashesCard({ session, entries }: { session: Session; entries: Entry[] }) {
   const { saveSession } = useStore();
   const money = useMoney();
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
   const cashes = session.cashes ?? [];
-  const total = sessionLump(session);
+  // Everything won this session: amounts added here plus cashes added on individual tournaments.
+  const tournamentCashed = entries.filter((e) => entryWinnings(e) > 0);
+  const fromTournaments = tournamentCashed.reduce((sum, e) => sum + entryWinnings(e), 0);
+  const total = sessionLump(session) + fromTournaments;
+  const count = sessionCashes(session).length + tournamentCashed.length;
 
   const add = (ev: FormEvent) => {
     ev.preventDefault();
@@ -41,7 +45,8 @@ export function CashesCard({ session }: { session: Session }) {
         <div className="cashes-total">
           <span className="stat-label">Total cashes</span>
           <strong className={total > 0 ? 'pos' : ''}>{money(total)}</strong>
-          <span className="muted small">{sessionCashes(session).length} cashed</span>
+          <span className="muted small">{count} cashed</span>
+          {fromTournaments > 0 && <span className="muted small">incl. {money(fromTournaments)} on tournaments</span>}
         </div>
       </div>
 
