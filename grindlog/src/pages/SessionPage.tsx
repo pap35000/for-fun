@@ -84,7 +84,7 @@ export function SessionPage() {
 
       <div className="card">
         <h3>Tournaments this session</h3>
-        <p className="muted small">Use "+1 bullet" for re-entries and "Edit / result" when a tournament finishes.</p>
+        <p className="muted small">Type a cash in a row's Cash box and press Enter to add it to that tournament. Use "+1 bullet" for re-entries and "Edit / result" for everything else.</p>
         <EntryTable entries={entries} editable />
       </div>
 
