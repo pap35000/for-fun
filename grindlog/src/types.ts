@@ -84,6 +84,10 @@ export interface Settings {
   registerFields?: string[];
   /** First-time tips the player has closed ('all' hides every tip). */
   seenTips?: string[];
+  /** The ABI the player plans to play, for the buy-in planner on the Bankroll page. */
+  targetAbi?: number;
+  /** How many buy-ins the player wants to keep, for the planner. Missing means 100. */
+  targetBuyIns?: number;
 }
 
 /** Hidden until the player switches them on in Settings. */

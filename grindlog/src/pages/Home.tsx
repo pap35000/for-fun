@@ -69,6 +69,12 @@ export function Home() {
           <div className="stat-label">Bankroll in ABIs</div>
           <div className="stat-value">{abi ? num(bankroll / abi, 0) : '–'}</div>
         </div>
+        {data.settings.targetAbi ? (
+          <div>
+            <div className="stat-label">Buy-ins at {money(data.settings.targetAbi)}</div>
+            <div className="stat-value">{num(bankroll / data.settings.targetAbi, 0)}</div>
+          </div>
+        ) : null}
         <Link to="/bankroll" className="small">
           Edit bankroll →
         </Link>

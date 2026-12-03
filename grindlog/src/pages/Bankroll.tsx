@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { bankrollAt, recentAbi } from '../lib/bankroll';
 import { distinct } from '../lib/calc';
+import { BuyInPlanner } from '../components/BuyInPlanner';
 import { download } from '../lib/csv';
 import { IN_ARTIFACT } from '../lib/env';
 import { dateKey } from '../lib/dates';
@@ -48,6 +49,8 @@ export function Bankroll() {
         <div><div className="stat-label">ABI (30 days)</div><div className="stat-value">{money(abi)}</div></div>
         <div><div className="stat-label">Bankroll in ABIs</div><div className="stat-value">{abi ? num(bankroll / abi, 0) : '–'}</div></div>
       </div>
+
+      <BuyInPlanner bankroll={bankroll} />
 
       <div className="card">
         <h3>Settings</h3>
