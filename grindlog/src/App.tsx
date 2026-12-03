@@ -184,11 +184,33 @@ function ImportBanner() {
   );
 }
 
+/**
+ * Hides the top bar while scrolling down and brings it back on the first scroll up,
+ * so short windows (e.g. beside poker tables) keep as much room as possible for the content.
+ */
+function useHideOnScroll(): boolean {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 60) setHidden(false); // always visible near the top
+      else if (y > last + 4) setHidden(true); // scrolling down
+      else if (y < last - 4) setHidden(false); // scrolling up
+      last = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return hidden;
+}
+
 function Nav() {
   const { activeSession } = useStore();
   const { adminView } = useAdminMode();
+  const hidden = useHideOnScroll();
   return (
-    <header className="topbar">
+    <header className={`topbar ${hidden ? 'topbar-hidden' : ''}`}>
       <NavLink to={adminView ? '/admin' : '/'} className="brand">♠ GrindLog</NavLink>
       <div className="topbar-right">
       <nav>

@@ -338,3 +338,7 @@ button.danger-solid:disabled { opacity: 0.4; }
   .table-tools { margin-bottom: 0.2rem; }
   .table-scroll { max-height: 60vh; }
 }
+/* The top bar slides away while scrolling down and returns on scroll up. Keyboard focus inside it always shows it. */
+.topbar { transition: transform 0.2s ease; }
+.topbar.topbar-hidden:not(:focus-within) { transform: translateY(-100%); }
+@media (prefers-reduced-motion: reduce) { .topbar { transition: none; } }
