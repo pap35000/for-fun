@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GrindLog Tournament Tracker</title>
+<meta name="description" content="GrindLog is the session tracker for online tournament regs: log buy-ins and cashes while you play, see ABI, ROI and profit live, and get weekly and monthly reports.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♠</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a product site for poker regs, confident and exact, never casino-flashy
+   IDEA the felt of an online tournament table: deep green field, chips of gold, the app itself as the hero
+   PICTURE the real live-session screen in a desktop window, large, on the felt, with the session result pinned beside it
+   COLOUR felt #0c1a13 ground, ink #eef4f0, table green #2fb57a for actions and wins, chip gold #e0a82e for favourites
+   TYPE Archivo 800 for headlines, Inter for text
+   LAYOUT laptop: headline and buttons across the top, the app window full width beneath; phone: headline, window, buttons */
+:root{color-scheme:dark;--bg:#0c1a13;--felt:#11251b;--panel:#16301f;--line:#24432f;--ink:#eef4f0;--muted:#a3b8ab;--green:#2fb57a;--green-ink:#06140d;--gold:#e0a82e;--red:#ff7a7a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--green)}
+h1,h2,h3{font-family:Archivo,Inter,system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-weight:800;font-size:clamp(40px,6vw,76px)}
+h2{font-weight:800;font-size:clamp(30px,4vw,48px)}
+h3{font-weight:600;font-size:22px;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(48px,7vw,104px)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 17px Inter,system-ui,sans-serif;padding:14px 22px;border-radius:10px;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:transparent;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn[aria-disabled=true]{opacity:.55;cursor:default}
+.btn svg{width:20px;height:20px;flex:none}
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.brand{font:800 22px Archivo,Inter,sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+.brand span{color:var(--green)}
+.nav nav{display:flex;align-items:center;gap:22px}
+.nav nav a{color:var(--muted);text-decoration:none;font-size:15px}
+.nav nav a:hover{color:var(--ink)}
+.nav .btn{padding:9px 16px;font-size:15px}
+/* hero */
+.hero{background:radial-gradient(120% 80% at 50% 0%,#17402a 0%,var(--bg) 70%);padding-top:clamp(40px,6vw,88px)}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.hero-top p{font-size:19px;max-width:34em;margin-top:18px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
+.cta-note{margin-top:10px;text-align:right}
+.window{margin-top:44px;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;background:var(--felt);overflow:hidden;box-shadow:0 -1px 0 #ffffff0d inset}
+.titlebar{display:flex;align-items:center;justify-content:space-between;height:38px;padding:0 14px;background:#0a160f;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.titlebar .ctrls{display:flex;gap:18px;letter-spacing:.1em}
+.window img{display:block;width:100%;height:auto}
+.shot-crop{max-height:min(62vw,640px);overflow:hidden}
+/* proof strip */
+.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--felt)}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-block:28px}
+.strip b{display:block;font:800 clamp(24px,2.6vw,34px) Archivo,Inter,sans-serif;letter-spacing:-.02em}
+.strip b.win{color:var(--green)}
+/* feature rows */
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:center}
+.row+.row{margin-top:clamp(56px,8vw,112px)}
+.row.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.row.flip .copy{order:2}
+.copy h2{margin-bottom:16px}
+.copy ul{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.copy li{padding-left:28px;position:relative}
+.copy li::before{content:"";position:absolute;left:0;top:.55em;width:12px;height:12px;border-radius:50%;background:var(--green)}
+.frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--felt)}
+.frame img{display:block;width:100%;height:auto}
+/* more features */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.card h3{font-size:19px;margin-bottom:8px}
+.card .gold{color:var(--gold)}
+/* steps */
+.route{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:40px;position:relative}
+.route::before{content:"";position:absolute;left:8%;right:8%;top:27px;height:2px;background:var(--line)}
+.step{position:relative;padding-right:24px}
+.chip{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:3px dashed var(--green);color:var(--ink);font:800 22px Archivo,sans-serif;margin-bottom:18px;position:relative}
+.step:nth-child(2) .chip{border-color:var(--gold)}
+.step:nth-child(3) .chip{border-color:var(--ink)}
+.step h3{margin-bottom:8px}
+/* pricing */
+.price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(24px,4vw,48px)}
+.price .big{font:800 clamp(44px,6vw,72px) Archivo,sans-serif;letter-spacing:-.03em;color:var(--green)}
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,5vw,72px)}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-weight:600;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--green);font-size:22px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{margin-top:10px;color:var(--muted)}
+/* final */
+.final{background:var(--green);color:var(--green-ink)}
+.final .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.final h2{max-width:14em}
+.final .btn{background:var(--green-ink);color:var(--ink);border-color:var(--green-ink)}
+.final .btn.ghost{background:transparent;color:var(--green-ink);border-color:var(--green-ink)}
+footer{padding-block:36px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer nav{display:flex;gap:20px;flex-wrap:wrap}
+footer a{color:var(--muted);text-decoration:none}
+@media (max-width:900px){
+  .hero-top{grid-template-columns:minmax(0,1fr)}
+  .cta{justify-content:flex-start}
+  .cta-note{text-align:left}
+  .row,.row.flip{grid-template-columns:minmax(0,1fr)}
+  .row.flip .copy{order:0}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .faq,.price{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .nav nav a:not(.btn){display:none}
+  .strip .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .route{grid-template-columns:minmax(0,1fr);gap:28px}
+  .route::before{display:none}
+  .titlebar .ctrls{display:none}
+  .btn{width:100%;justify-content:center}
+  .nav .btn{width:auto}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">♠ Grind<span>Log</span></a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn primary" data-app href="#">Open GrindLog</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-top">
+        <div>
+          <h1>Every buy-in.<br>Every cash.<br>Your real ABI.</h1>
+          <p class="muted">GrindLog is the session tracker built for online tournament regs. Register tournaments as you play, drop in your cashes, and see profit, ROI and ABI per bullet update live. Weekly and monthly reports write themselves.</p>
+        </div>
+        <div>
+          <div class="cta">
+            <a class="btn primary" data-app href="#">Start tracking free</a>
+            <a class="btn" data-download href="#" aria-disabled="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.2 10.4 4v7.3H3zm8.3-1.3L21 2.5v8.8h-9.7zM3 12.7h7.4V20L3 18.8zm8.3 0H21v8.8l-9.7-1.4z"/></svg>
+              <span data-download-label>Windows app: coming soon</span>
+            </a>
+          </div>
+          <p class="cta-note small muted">Free during beta. Works on every site: GGPoker, WPT Global, CoinPoker and more.</p>
+        </div>
+      </div>
+      <div class="window" aria-label="GrindLog during a live session">
+        <div class="titlebar"><span>♠ GrindLog</span><span class="ctrls" aria-hidden="true">— ▢ ✕</span></div>
+        <div class="shot-crop"><img src="img/session.png" width="2560" height="1600" alt="A live GrindLog session: 5 tournaments, $262 invested, ABI $43.67, cashes added as they happen."></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip" aria-label="What you see at a glance">
+    <div class="wrap">
+      <div><b>Per bullet</b><span class="muted small">ABI counts every re-entry, the way regs count it</span></div>
+      <div><b class="win">Live</b><span class="muted small">Profit, ROI and time played while you grind</span></div>
+      <div><b>One box</b><span class="muted small">Type a cash, press Enter, done</span></div>
+      <div><b>0 HUDs</b><span class="muted small">Manual tracking: nothing touches the poker client</span></div>
+    </div>
+  </section>
+
+  <section class="band" id="features">
+    <div class="wrap">
+      <div class="row">
+        <div class="copy">
+          <h2>Built for the middle of a session</h2>
+          <p class="muted">Registering a tournament takes the site and the name. GrindLog reads the buy-in, speed and bounty type from the name, so "Bounty Hunters Turbo $50+$4" fills itself in.</p>
+          <ul>
+            <li>Cashes box: add each cash to the session total in one keystroke</li>
+            <li>Cash straight on a tournament's row, +1 bullet for re-entries</li>
+            <li>Star your favourites to keep them at the top</li>
+            <li>Choose what the live bar shows</li>
+          </ul>
+        </div>
+        <div class="frame"><img src="img/session.png" width="2560" height="1600" loading="lazy" alt="The session screen with the live bar, the register form and the Cashes box."></div>
+      </div>
+
+      <div class="row flip">
+        <div class="copy">
+          <h2>Reports that answer the real questions</h2>
+          <p class="muted">Am I winning this month? Which site pays me best? Is my ABI creeping up? Weekly, monthly and custom reports show it with the numbers regs use.</p>
+          <ul>
+            <li>Profit, ROI, ABI, ITM, hourly and bankroll in ABIs</li>
+            <li>Breakdowns by site, format, speed and buy-in level</li>
+            <li>Profit chart and biggest downswing</li>
+            <li>Custom reports: any dates, any filters, saved for later</li>
+          </ul>
+        </div>
+        <div class="frame"><img src="img/reports.png" width="2560" height="1600" loading="lazy" alt="The weekly report with profit, ROI, ABI and a profit chart."></div>
+      </div>
+
+      <div class="row">
+        <div class="copy">
+          <h2>Your week and month on one screen</h2>
+          <p class="muted">The home screen shows this week with a day-by-day table and this month week by week, next to your bankroll and how many ABIs it covers.</p>
+          <ul>
+            <li>Bankroll and ABI over the last 30 days</li>
+            <li>Day-by-day and week-by-week tables</li>
+            <li>Missed a session? Add it afterwards with its totals</li>
+          </ul>
+        </div>
+        <div class="frame"><img src="img/home.png" width="2560" height="1600" loading="lazy" alt="The home screen: bankroll $4,268, this week's profit $419 and a day-by-day table."></div>
+      </div>
+
+      <div class="grid">
+        <div class="card"><h3>Your account, every PC</h3><p class="muted">Register once and your sessions follow you to any computer. Nothing lost when a browser is cleared.</p></div>
+        <div class="card"><h3>Past sessions</h3><p class="muted">Enter a date, total buy-ins and cashes. Tournament count and hours are optional.</p></div>
+        <div class="card"><h3><span class="gold">★</span> Favourites</h3><p class="muted">Star the tournaments you watch most and they stay on top, page after page.</p></div>
+        <div class="card"><h3>Your stats, your way</h3><p class="muted">Pick which stats, live-bar items and form fields you see. Hide what you don't use.</p></div>
+        <div class="card"><h3>Suggestions from your history</h3><p class="muted">Start typing and your own past tournaments come up, details filled in.</p></div>
+        <div class="card"><h3>Light and dark</h3><p class="muted">A calm dark mode for late grinds, a light one for the day.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="how" style="background:var(--felt);border-block:1px solid var(--line)">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <div class="route">
+        <div class="step"><div class="chip">1</div><h3>Start a session</h3><p class="muted">One click when you sit down. The timer runs and the live bar is ready.</p></div>
+        <div class="step"><div class="chip">2</div><h3>Register and cash</h3><p class="muted">Add each tournament by name, re-enter with one click, type your cashes as they come.</p></div>
+        <div class="step"><div class="chip">3</div><h3>End and review</h3><p class="muted">Get the session report straight away, then your week and month build up on their own.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="pricing">
+    <div class="wrap">
+      <div class="price">
+        <div>
+          <h2>Free during beta</h2>
+          <p class="muted" style="margin-top:14px">Every feature, no card needed. Beta players help shape what comes next, and keep a launch discount when paid plans arrive.</p>
+        </div>
+        <div>
+          <div class="big">$0</div>
+          <p class="muted">while GrindLog is in beta</p>
+          <p style="margin-top:18px"><a class="btn primary" data-app href="#">Start tracking free</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="faq" style="padding-top:0">
+    <div class="wrap faq">
+      <h2>Questions regs ask</h2>
+      <div>
+        <details open><summary>Is GrindLog allowed on GGPoker and other sites?</summary><p>GrindLog never reads or connects to the poker client. You enter your tournaments yourself, so it isn't third-party software at the table, which is what sites such as GGPoker ban.</p></details>
+        <details><summary>How is ABI calculated?</summary><p>Total buy-ins divided by bullets. Every re-entry counts as another buy-in, so a $10 and a $5 tournament give $7.50, and re-entering the $10 once gives $8.33.</p></details>
+        <details><summary>Do I need to enter every result?</summary><p>No. Type cashes into the session's Cashes box and everything else counts as a bust. You can also add a cash on a specific tournament if you want it in ITM and best results.</p></details>
+        <details><summary>Can I use it on more than one computer?</summary><p>Yes. With an account, your data is saved online and is the same on every PC.</p></details>
+        <details><summary>Is there a Windows app?</summary><p>It's on its way. GrindLog will open in its own window, next to your tables, with the same account. Until then it runs in any browser.</p></details>
+        <details><summary>What does it cost?</summary><p>Nothing during the beta. Paid plans will come later, and beta players keep a launch discount.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band final">
+    <div class="wrap">
+      <h2>Know your numbers before your next session.</h2>
+      <div class="cta" style="justify-content:flex-start">
+        <a class="btn" data-app href="#">Start tracking free</a>
+        <a class="btn ghost" href="#how">See how it works</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#top">♠ Grind<span>Log</span></a>
+      <p class="small muted" style="margin-top:8px">Session tracking for online tournament players. 18+ only. Play responsibly.<br>Screenshots show example data. Not affiliated with any poker site.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a data-app href="#">Open GrindLog</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+{
+  // Where the buttons go. Change these when the app and the Windows installer are online.
+  const APP_URL = 'https://claude.ai/artifact/1HWCmJAUp6Necn3JuWU1Nm';
+  const WINDOWS_DOWNLOAD_URL = ''; // e.g. 'https://example.com/GrindLog-Setup.exe'
+
+  for (const a of document.querySelectorAll('[data-app]')) a.href = APP_URL;
+  for (const a of document.querySelectorAll('[data-download]')) {
+    if (WINDOWS_DOWNLOAD_URL) {
+      a.href = WINDOWS_DOWNLOAD_URL;
+      a.removeAttribute('aria-disabled');
+      a.querySelector('[data-download-label]').textContent = 'Download for Windows';
+    } else {
+      a.addEventListener('click', (e) => e.preventDefault());
+    }
+  }
+}
+</script>
+</body>
+</html>
