@@ -1,0 +1,48 @@
+# Builds the GrindLog Windows installer (GrindLog_x.y.z_x64-setup.exe) on a Windows machine.
+# Runs on every push to the accounts branch, or by hand from the Actions tab ("Run workflow").
+# The installer appears under the run's "Artifacts" as "GrindLog-Windows-installer".
+#
+# Accounts: add repository secrets VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+# (Settings -> Secrets and variables -> Actions). Without them the app runs in local-only mode.
+name: Windows app
+
+on:
+  push:
+    branches: [claude/grindlog-accounts]
+    paths: ['grindlog/**', '.github/workflows/windows-app.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: grindlog
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: grindlog/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: grindlog/src-tauri
+
+      - run: npm ci
+
+      - name: Build installer
+        run: npx tauri build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GrindLog-Windows-installer
+          path: grindlog/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
