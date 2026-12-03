@@ -1,5 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { EditFieldsPicker } from '../components/EditFieldsPicker';
+import { RegisterFieldsPicker } from '../components/RegisterFieldsPicker';
+import { useTips } from '../components/Tip';
 import { ResetAllCard } from '../components/ResetAllCard';
 import { LiveStatsPicker } from '../components/LiveBar';
 import { EXTRA, MAIN } from '../components/StatsGrid';
@@ -39,6 +41,7 @@ export function Settings() {
   const { data, saveSettings } = useStore();
   const hidden = useHiddenStats();
   const defaults = useDefaults();
+  const tips = useTips();
   const isDefault = !data.settings.hiddenStats;
 
   const toggle = (key: string, show: boolean) => {
@@ -127,6 +130,22 @@ export function Settings() {
               </select>
             </label>
             <p className="muted small">Favourites (★) are always at the top, then the newest tournaments.</p>
+          </div>
+
+          <div className="card">
+            <h3>Register a tournament</h3>
+            <p className="muted small">Choose the extra fields shown when registering. Site and tournament are always there.</p>
+            <RegisterFieldsPicker />
+          </div>
+
+          <div className="card">
+            <h3>Tips</h3>
+            <p className="muted small">The first-time hints on the home and session screens.</p>
+            <div className="actions">
+              <button disabled={!tips.anyClosed} onClick={tips.reset}>
+                Show tips again
+              </button>
+            </div>
           </div>
 
           <div className="card">

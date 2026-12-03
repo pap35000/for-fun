@@ -80,6 +80,10 @@ export interface Settings {
   editFields?: string[];
   /** Tournaments per page in a session's list: 10, 20, 50, or 0 for all (scrolling). Missing means 10. */
   tablePageSize?: number;
+  /** Extra fields of the "Register a tournament" form (site and tournament are always shown). Missing means ['format']. */
+  registerFields?: string[];
+  /** First-time tips the player has closed ('all' hides every tip). */
+  seenTips?: string[];
 }
 
 /** Hidden until the player switches them on in Settings. */

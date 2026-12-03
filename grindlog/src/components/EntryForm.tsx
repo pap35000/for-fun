@@ -5,6 +5,7 @@ import { bountyFromName, parseAmount, resolveBuyIn, speedFromName } from '../lib
 import type { BuyInResult } from '../lib/parse';
 import { newId, useStore } from '../lib/store';
 import { EditFieldsPicker, useEditFields } from './EditFieldsPicker';
+import { useRegisterFields } from './RegisterFieldsPicker';
 import { tournamentSuggestions, type Suggestion } from '../lib/suggest';
 import { BOUNTY_TYPES, FORMATS, SPEEDS, type BountyType, type Entry, type Format, type Speed } from '../types';
 
@@ -54,6 +55,8 @@ export function EntryForm({ sessionId, entry, onDone }: Props) {
   // Which optional fields to show; hidden fields keep their saved values.
   const [shownFields] = useEditFields();
   const shows = (k: string) => shownFields.includes(k);
+  const [registerFields] = useRegisterFields();
+  const registerShows = (k: string) => registerFields.includes(k);
   const [customizing, setCustomizing] = useState(false);
   const resultKeys = ['reEntries', 'addOnCost', 'finish', 'cashWon', 'bountiesWon', 'ticketValue', 'notes'];
   const sites = distinct([...DEFAULT_SITES, ...data.entries.map((e) => e.site)]);
@@ -268,17 +271,13 @@ export function EntryForm({ sessionId, entry, onDone }: Props) {
               </small>
             ))}
         </label>
-        {select('format', 'Format', FORMATS)}
-        {/* Registering stays short; these are only shown when editing a tournament.
-            Speed and bounty type are still filled in from the name in the background. */}
-        {entry && (
-          <>
-            {shows('speed') && select('speed', 'Speed', SPEEDS)}
-            {shows('bounty') && select('bounty', 'Bounty', BOUNTY_TYPES)}
-            {shows('buyInRake') && text('buyInRake', 'Rake (optional)', { inputMode: 'decimal', placeholder: 'e.g. 4' })}
-            {shows('fieldSize') && text('fieldSize', 'Field size', { inputMode: 'numeric', placeholder: 'optional' })}
-          </>
-        )}
+        {/* Which extra fields show: the player's choice for registering, and for editing.
+            Speed and bounty type are still filled in from the name when their fields are hidden. */}
+        {(entry || registerShows('format')) && select('format', 'Format', FORMATS)}
+        {(entry ? shows('speed') : registerShows('speed')) && select('speed', 'Speed', SPEEDS)}
+        {(entry ? shows('bounty') : registerShows('bounty')) && select('bounty', 'Bounty', BOUNTY_TYPES)}
+        {(entry ? shows('buyInRake') : registerShows('buyInRake')) && text('buyInRake', 'Rake (optional)', { inputMode: 'decimal', placeholder: 'e.g. 4' })}
+        {(entry ? shows('fieldSize') : registerShows('fieldSize')) && text('fieldSize', 'Field size', { inputMode: 'numeric', placeholder: 'optional' })}
       </div>
 
       {showResults ? (

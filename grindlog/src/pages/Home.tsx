@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { BreakdownTable } from '../components/BreakdownTable';
+import { GettingStarted } from '../components/GettingStarted';
 import { StatsGrid } from '../components/StatsGrid';
 import { bankrollAt, recentAbi } from '../lib/bankroll';
 import { computeStats, filterByRange, groupData, sessionHours } from '../lib/calc';
@@ -22,6 +23,7 @@ export function Home() {
 
   return (
     <div className="page">
+      <GettingStarted />
       {activeSession ? (
         <div className="card hero live">
           <div>

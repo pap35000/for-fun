@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ConfirmButton } from '../components/ConfirmButton';
 import { CashesCard } from '../components/CashesCard';
+import { RegisterFieldsPicker } from '../components/RegisterFieldsPicker';
+import { Tip } from '../components/Tip';
 import { PastSessionForm } from '../components/PastSessionForm';
 import { EntryForm } from '../components/EntryForm';
 import { EntryTable } from '../components/EntryTable';
@@ -80,7 +82,11 @@ export function SessionPage() {
       {session.lumpBuyIns != null && <PastTotalsCard session={session} />}
 
       <div className="card">
-        <h3>Register a tournament</h3>
+        <RegisterCardHead />
+        <Tip id="register">
+          Type the tournament name <strong>with its buy-in</strong>, e.g. <em>Bounty Hunters $54</em> or <em>Daily $10+$1</em>. GrindLog reads the
+          buy-in, speed and bounty type from the name. Use <strong>Customize</strong> to show more fields.
+        </Tip>
         <EntryForm sessionId={session.id} />
       </div>
 
@@ -89,6 +95,12 @@ export function SessionPage() {
       <div className="card">
         <h3>Tournaments this session</h3>
         <p className="muted small session-hint">Type a cash in a row's Cash box and press Enter to add it to that tournament. Use "+1 bullet" for re-entries and "Edit / result" for everything else.</p>
+        {entries.length > 0 && (
+          <Tip id="list">
+            <strong>★</strong> keeps a tournament at the top. <strong>+1 bullet</strong> adds a re-entry. <strong>Edit / result</strong> changes
+            anything else, like the finish or bounties.
+          </Tip>
+        )}
         <EntryTable entries={entries} editable paged />
       </div>
 
@@ -184,5 +196,26 @@ function PastTotalsCard({ session }: { session: Session }) {
         </p>
       )}
     </div>
+  );
+}
+
+/** Title of the register box, with a Customize button for its fields. */
+function RegisterCardHead() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div className="section-head card-head">
+        <h3>Register a tournament</h3>
+        <button type="button" className="small-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? 'Done' : 'Customize'}
+        </button>
+      </div>
+      {open && (
+        <>
+          <p className="muted small">Choose the extra fields to show when registering. Site and tournament are always there.</p>
+          <RegisterFieldsPicker />
+        </>
+      )}
+    </>
   );
 }

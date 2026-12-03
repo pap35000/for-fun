@@ -3,6 +3,7 @@ import { entryWinnings, sessionCashes, sessionLump } from '../lib/calc';
 import { useMoney } from '../lib/format';
 import { parseAmount } from '../lib/parse';
 import { useStore } from '../lib/store';
+import { Tip } from './Tip';
 import type { Entry, Session } from '../types';
 
 /**
@@ -50,6 +51,10 @@ export function CashesCard({ session, entries }: { session: Session; entries: En
         </div>
       </div>
 
+      <Tip id="cashes">
+        Cashed? Type the amount here and press <strong>Enter</strong>: it adds to the session total. You can also type a cash on a tournament's own
+        row below.
+      </Tip>
       <form className="cash-form" onSubmit={add}>
         <label className="grow">
           <span>Amount cashed</span>
