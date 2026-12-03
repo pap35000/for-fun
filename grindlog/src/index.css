@@ -275,3 +275,17 @@ button.danger-solid:disabled { opacity: 0.4; }
 .danger-zone-inline { border-top: 1px solid var(--border); padding-top: 0.75rem; margin-top: 0.75rem; }
 .hero-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
 .past-form h4 { margin-top: 0.75rem; }
+/* Narrow windows (e.g. the desktop app beside poker tables): two compact rows instead of a tall wrapped menu. */
+@media (max-width: 760px) {
+  .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'brand theme account' 'nav nav nav'; gap: 0.35rem 0.5rem; padding: 0.4rem 0.75rem; }
+  .topbar-right { display: contents; }
+  .topbar .brand { grid-area: brand; align-self: center; }
+  .topbar .theme-switch { grid-area: theme; }
+  .topbar .account { grid-area: account; }
+  .topbar .sync { display: none; }
+  .topbar nav { grid-area: nav; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -0.25rem; }
+  .topbar nav::-webkit-scrollbar { display: none; }
+  .topbar nav a { white-space: nowrap; padding: 0.3rem 0.6rem; }
+  .theme-switch button { padding: 0.25rem 0.45rem; font-size: 0.78rem; }
+  main { padding-top: 0.75rem; }
+}

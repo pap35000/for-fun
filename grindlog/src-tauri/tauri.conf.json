@@ -15,8 +15,8 @@
         "title": "GrindLog",
         "width": 1024,
         "height": 680,
-        "minWidth": 800,
-        "minHeight": 540,
+        "minWidth": 420,
+        "minHeight": 500,
         "center": true,
         "resizable": true
       }
