@@ -131,7 +131,7 @@ export function EntryTable({ entries, editable = false, paged = false }: { entri
         </div>
       )}
       <div className={`table-wrap ${scrolls ? 'table-scroll' : ''}`}>
-        <table>
+        <table className={editable ? 'entries' : undefined}>
           <thead>
             <tr>
               <th>Tournament</th>
@@ -148,7 +148,7 @@ export function EntryTable({ entries, editable = false, paged = false }: { entri
             {shown.map((e) => (
               <Fragment key={e.id}>
                 <tr>
-                  <td>
+                  <td className="c-name">
                     <div className="name-cell">
                       {editable && (
                         <button
@@ -165,21 +165,26 @@ export function EntryTable({ entries, editable = false, paged = false }: { entri
                       <div>
                         <strong>{e.name}</strong>
                         <div className="muted small">{e.site}</div>
+                        {/* Shown instead of the separate columns in narrow windows. */}
+                        <div className="muted small compact-meta">
+                          Cost {money(entryCost(e))} · Won {money(entryWinnings(e))}
+                          {bullets(e) > 1 ? ` · ${bullets(e)} bullets` : ''}
+                        </div>
                       </div>
                     </div>
                   </td>
                   {columns.map((c) => (
-                    <td key={c.key} className={`${c.right ? 'r' : ''} ${c.className?.(e) ?? ''}`}>
+                    <td key={c.key} className={`c-${c.key} ${c.right ? 'r' : ''} ${c.className?.(e) ?? ''}`}>
                       {c.cell(e, money)}
                     </td>
                   ))}
                   {editable && (
-                    <td>
+                    <td className="c-cash">
                       <RowCash entry={e} />
                     </td>
                   )}
                   {editable && (
-                    <td className="r nowrap">
+                    <td className="c-actions r nowrap">
                       <button className="small-btn" title="Add a re-entry" onClick={() => saveEntry({ ...e, reEntries: e.reEntries + 1 })}>
                         +1 bullet
                       </button>

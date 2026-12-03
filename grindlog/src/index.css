@@ -289,3 +289,52 @@ button.danger-solid:disabled { opacity: 0.4; }
   .theme-switch button { padding: 0.25rem 0.45rem; font-size: 0.78rem; }
   main { padding-top: 0.75rem; }
 }
+.compact-meta { display: none; }
+/* Narrow windows: the session screen is built for quick input. */
+@media (max-width: 600px) {
+  main { padding-left: 0.6rem; padding-right: 0.6rem; }
+  .page { gap: 0.6rem; }
+  .card { padding: 0.75rem; border-radius: 10px; }
+  h1 { font-size: 1.3rem; }
+  .section-head { align-items: center; gap: 0.5rem; }
+  .section-head p { font-size: 0.8rem; margin: 0; }
+  .section-head button.big { padding: 0.5rem 0.9rem; font-size: 0.95rem; }
+  /* live bar */
+  .live-bar { gap: 0.3rem; }
+  .live-bar-head { margin: -0.3rem -0.3rem 0 0; }
+  .live-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem 0.6rem; }
+  .live-strip .stat-label { font-size: 0.65rem; }
+  .live-strip strong { font-size: 0.98rem; }
+  /* register a tournament: site + format side by side, tournament name full width */
+  .entry-form .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .entry-form .form-grid > label:has(.combo) { grid-column: 1 / -1; order: -1; }
+  .entry-form .actions .primary { width: 100%; }
+  .entry-form .actions { margin-top: 0.5rem; }
+  .card h3 { font-size: 1rem; margin-bottom: 0.35rem; }
+  .session-hint { display: none; }
+  /* cashes: total beside the heading, amount and Add on one line */
+  .cashes-head { flex-wrap: nowrap; align-items: center; }
+  .cashes-head p { display: none; }
+  .cashes-total { align-items: flex-end; }
+  .cashes-total strong { font-size: 1.25rem; }
+  .cashes-total .muted.small { font-size: 0.72rem; }
+  .cashes .cash-form { flex-wrap: nowrap; margin: 0.35rem 0; }
+  .cashes .cash-form label.grow { flex: 1 1 auto; }
+  .cashes .cash-form label > span { display: none; }
+  /* tournament list: compact cards instead of a wide table */
+  table.entries thead { display: none; }
+  table.entries tbody tr:not(.edit-row) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name profit' 'cash actions'; gap: 0.4rem 0.5rem; padding: 0.55rem 0; border-bottom: 1px solid var(--border); }
+  table.entries td { border: 0; padding: 0; }
+  table.entries .c-name { grid-area: name; }
+  table.entries .c-profit { grid-area: profit; font-weight: 700; }
+  table.entries .c-cash { grid-area: cash; }
+  table.entries .c-actions { grid-area: actions; display: flex; gap: 0.25rem; justify-content: flex-end; align-items: center; }
+  table.entries .c-actions .small-btn { margin-left: 0; }
+  table.entries .c-type, table.entries .c-buyIn, table.entries .c-bullets, table.entries .c-cost, table.entries .c-won { display: none; }
+  table.entries .compact-meta { display: block; }
+  table.entries tr.edit-row, table.entries tr.edit-row td { display: block; }
+  .row-cash input { width: 100%; min-width: 4.5rem; }
+  .row-cash { width: 100%; }
+  .table-tools { margin-bottom: 0.2rem; }
+  .table-scroll { max-height: 60vh; }
+}
